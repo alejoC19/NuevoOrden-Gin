@@ -1,0 +1,69 @@
+"""Cliente mínimo de Supabase (Auth + PostgREST + Storage) con el usuario de back office."""
+import requests
+
+SELECT_FACTURAS = ("*,empresas(nombre,cuit),"
+                   "proveedores(razon_social,cuit,concepto_default,centro_costo_default)")
+
+
+class ErrorApi(Exception):
+    pass
+
+
+class ApiCompras:
+    def __init__(self, url: str, anon_key: str, sesion: requests.Session | None = None):
+        self.url, self.anon_key = url.rstrip("/"), anon_key
+        self.http = sesion or requests.Session()
+        self.token: str | None = None
+        self.refresh: str | None = None
+
+    # -- Auth ---------------------------------------------------------------
+    def login(self, email: str, password: str) -> None:
+        r = self.http.post(f"{self.url}/auth/v1/token?grant_type=password",
+                           headers={"apikey": self.anon_key}, json={"email": email, "password": password}, timeout=30)
+        if r.status_code != 200:
+            raise ErrorApi("Email o contraseña incorrectos.")
+        d = r.json()
+        if (d.get("user", {}).get("app_metadata", {}) or {}).get("rol") != "admin":
+            raise ErrorApi("Este usuario no tiene rol de back office (admin).")
+        self.token, self.refresh = d["access_token"], d.get("refresh_token")
+
+    def _renovar(self) -> bool:
+        if not self.refresh:
+            return False
+        r = self.http.post(f"{self.url}/auth/v1/token?grant_type=refresh_token",
+                           headers={"apikey": self.anon_key}, json={"refresh_token": self.refresh}, timeout=30)
+        if r.status_code != 200:
+            return False
+        d = r.json()
+        self.token, self.refresh = d["access_token"], d.get("refresh_token")
+        return True
+
+    def _pedir(self, metodo: str, ruta: str, **kw) -> requests.Response:
+        if not self.token:
+            raise ErrorApi("No hay sesión iniciada.")
+        for intento in (1, 2):
+            h = {"apikey": self.anon_key, "Authorization": f"Bearer {self.token}", **kw.pop("headers", {})}
+            r = self.http.request(metodo, f"{self.url}{ruta}", headers=h, timeout=60, **kw)
+            if r.status_code == 401 and intento == 1 and self._renovar():
+                continue
+            if r.status_code >= 400:
+                raise ErrorApi(f"Error {r.status_code} de Supabase: {r.text[:200]}")
+            return r
+        raise ErrorApi("Sesión vencida.")
+
+    # -- Datos --------------------------------------------------------------
+    def listar_facturas(self, filtros: dict[str, str] | None = None, limite: int = 1000) -> list[dict]:
+        """filtros: columna -> 'eq.valor' / 'neq.valor' / 'in.(a,b)' (sintaxis PostgREST)."""
+        params = {"select": SELECT_FACTURAS, "order": "fecha_subida.desc", "limit": str(limite), **(filtros or {})}
+        return self._pedir("GET", "/rest/v1/facturas", params=params).json()
+
+    def actualizar_factura(self, factura_id: str, cambios: dict) -> dict:
+        r = self._pedir("PATCH", "/rest/v1/facturas", params={"id": f"eq.{factura_id}"}, json=cambios,
+                        headers={"Prefer": "return=representation"})
+        filas = r.json()
+        if not filas:
+            raise ErrorApi("La factura no existe o no tenés permiso para modificarla.")
+        return filas[0]
+
+    def descargar_pdf(self, pdf_path: str) -> bytes:
+        return self._pedir("GET", f"/storage/v1/object/authenticated/facturas/{pdf_path}").content

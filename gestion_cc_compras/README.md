@@ -1,0 +1,25 @@
+# gestion_cc · módulo Compras (autónomo)
+
+Back office de escritorio del Portal de Proveedores. Se usa solo (`python main.py`) o como pestaña dentro de gestion_cc.
+
+## Instalar y configurar
+```
+pip install -r requirements.txt
+copy config.example.json config.local.json    # completar; config.local.json no se commitea
+python main.py
+```
+- Se conecta con **tu usuario de back office (rol admin)**. Nunca uses la service_role en esta PC.
+- `ruta_base_pdfs`: carpeta donde se guardan los PDF (ej. `M:\Administracion\Compras`).
+- La contraseña es opcional en el archivo; si no está, la pantalla la pide.
+
+## Qué hace (etapa 4)
+- **Sincronizar:** baja los PDF nuevos, verifica el hash y los guarda en `{base}\{Empresa}\{AAAA}\{AAAA-Www}\{CUIT}_{Tipo}_{PV}-{Nro}.pdf`. La factura pasa de `subida` a `validada` y queda `descargada_local = true`. Si ya hay un archivo distinto con ese nombre (re-subida corregida) guarda `_v2`, `_v3`…
+- **Bandeja:** filtros por empresa, estado, semana y proveedor. Aprobar (varias a la vez), Observar y Rechazar (piden motivo; el proveedor ve el de «observada»). Doble clic abre el PDF.
+- Concepto y centro de costo se muestran desde los defaults del proveedor (⚠ si faltan). Se guardan en la etapa 5.
+- **Provisorio:** la semana de carga es la semana ISO de la fecha de subida, hasta definir la regla (etapa 5).
+
+## Integrarlo en gestion_cc
+Copiar la carpeta `compras/` y, en la pestaña que corresponda: `from compras.ui import crear_modulo_compras; crear_modulo_compras(frame)`.
+
+## Tests
+`python -m pytest` (la lógica: rutas, transiciones, sincronización). La pantalla no tiene tests automáticos.
