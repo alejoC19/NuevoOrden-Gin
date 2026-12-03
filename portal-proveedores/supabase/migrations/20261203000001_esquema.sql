@@ -67,6 +67,7 @@ create table facturas (
 create unique index facturas_hash_unico on facturas (proveedor_id, hash_pdf) where estado <> 'rechazada';
 create index facturas_estado_idx  on facturas (estado);
 create index facturas_semana_idx  on facturas (empresa_id, semana_pago);
+create index facturas_empresa_idx on facturas (empresa_id);
 
 create table historial_estados (
   id              bigint generated always as identity primary key,
@@ -78,6 +79,8 @@ create table historial_estados (
   comentario      text
 );
 
+create index historial_factura_idx on historial_estados (factura_id);
+
 create table ordenes_pago (
   id              uuid primary key default gen_random_uuid(),
   empresa_id      uuid not null references empresas(id),
@@ -88,6 +91,9 @@ create table ordenes_pago (
   nro_op_bejerman text
 );
 
+create index op_empresa_idx on ordenes_pago (empresa_id);
+create index op_prov_idx on ordenes_pago (proveedor_id);
+
 create table op_facturas (
   op_id      uuid not null references ordenes_pago(id) on delete cascade,
   factura_id uuid not null references facturas(id),
@@ -95,6 +101,8 @@ create table op_facturas (
 );
 
 -- Parámetros editables (ej. tolerancia de redondeo de la validación de totales)
+create index opf_factura_idx on op_facturas (factura_id);
+
 create table configuracion (
   clave text primary key,
   valor text not null

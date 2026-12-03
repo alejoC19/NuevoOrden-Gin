@@ -1,6 +1,6 @@
 -- Helper: ¿el usuario es back office? El rol vive en app_metadata (solo editable con service_role desde el panel).
 create or replace function es_admin() returns boolean
-language sql stable as $$
+language sql stable set search_path = public as $$
   select coalesce(auth.jwt() -> 'app_metadata' ->> 'rol', '') = 'admin'
 $$;
 
@@ -11,7 +11,7 @@ $$;
 
 -- Guarda de cambios: el proveedor no puede tocar campos del back office ni saltar de estado.
 create or replace function facturas_guard() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   if es_admin() or current_user in ('postgres','service_role') then
     if tg_op = 'UPDATE' and new.estado = 'aprobada' and old.estado <> 'aprobada' then
@@ -67,3 +67,7 @@ end $$;
 
 create trigger facturas_historial_trg after insert or update on facturas
 for each row execute function facturas_historial();
+
+revoke execute on function mi_proveedor_id() from public, anon;
+grant  execute on function mi_proveedor_id() to authenticated;
+revoke execute on function facturas_historial() from public, anon, authenticated;
