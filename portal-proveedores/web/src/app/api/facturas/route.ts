@@ -25,6 +25,10 @@ export async function POST(req: Request) {
   const tipo = String(fd.get("tipo_cbte"));
   if (!TIPOS.includes(tipo)) return bad(["Tipo de comprobante inválido."]);
 
+  const LETRAS = ["A", "B", "C", "M"];
+  const letra = LETRAS.includes(tipo) ? tipo : String(fd.get("letra"));
+  if (!LETRAS.includes(letra)) return bad(["Indicá la letra de la nota (A, B, C o M)."]);
+
   // RLS: el proveedor solo ve su propia ficha
   const { data: prov } = await supabase.from("proveedores").select("id, cuit, activo").maybeSingle();
   if (!prov || !prov.activo) return bad(["Tu usuario no está habilitado para subir facturas. Contactá a Compras."], 403);
@@ -57,7 +61,7 @@ export async function POST(req: Request) {
   const manual = String(fd.get("origen")) === "manual";
   const obs = [manual ? "[Carga manual: sin QR ni texto legible]" : "", String(fd.get("observaciones") || "")].filter(Boolean).join(" ") || null;
   const { error } = await supabase.from("facturas").insert({
-    proveedor_id: prov.id, empresa_id: emp.id, tipo_cbte: tipo, punto_venta: datos.puntoVenta, numero: datos.numero,
+    proveedor_id: prov.id, empresa_id: emp.id, tipo_cbte: tipo, letra, punto_venta: datos.puntoVenta, numero: datos.numero,
     fecha_emision: datos.fechaEmision, cae: String(fd.get("cae") || "") || null,
     neto: datos.neto, iva: datos.iva, percepciones: datos.percepciones, otros_tributos: datos.otrosTributos, total: datos.total,
     nro_orden_compra: String(fd.get("nro_orden_compra") || "") || null, observaciones_proveedor: obs,

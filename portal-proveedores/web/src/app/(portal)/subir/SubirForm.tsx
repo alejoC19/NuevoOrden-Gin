@@ -14,6 +14,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
   const [pdf, setPdf] = useState<File | null>(null);
   const [d, setD] = useState(vacio);
   const [cuits, setCuits] = useState<{ emisor: string | null; receptor: string | null }>({ emisor: null, receptor: null });
+  const [letra, setLetra] = useState("A");
   const [origen, setOrigen] = useState<"qr" | "texto" | "manual" | null>(null);
   const [leyendo, setLeyendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -21,7 +22,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
   const set = (k: keyof typeof vacio) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setD({ ...d, [k]: e.target.value });
 
   async function elegirArchivo(file: File | null) {
-    setErrores([]); setPdf(null); setOrigen(null); setD(vacio); setCuits({ emisor: null, receptor: null });
+    setErrores([]); setLetra("A"); setPdf(null); setOrigen(null); setD(vacio); setCuits({ emisor: null, receptor: null });
     if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return setErrores(["Solo se aceptan archivos PDF."]);
     if (file.size > MAX) return setErrores(["El PDF supera el máximo de 5 MB."]);
@@ -29,7 +30,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
     try {
       const { qr, texto } = await leerPdf(file);
       if (qr) {
-        setCuits({ emisor: qr.cuitEmisor, receptor: qr.cuitReceptor });
+        setCuits({ emisor: qr.cuitEmisor, receptor: qr.cuitReceptor }); setLetra(qr.letra);
         setD({ ...vacio, tipo_cbte: qr.tipoCbte, punto_venta: String(qr.puntoVenta), numero: String(qr.numero), fecha_emision: qr.fechaEmision, total: String(qr.total), cae: qr.cae });
         setOrigen("qr");
       } else {
@@ -52,7 +53,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
     const fd = new FormData();
     fd.set("pdf", pdf); fd.set("empresa_id", empresaId);
     Object.entries(d).forEach(([k, v]) => fd.set(k, v));
-    fd.set("cuit_emisor", cuits.emisor ?? ""); fd.set("cuit_receptor", cuits.receptor ?? ""); fd.set("origen", origen ?? "manual");
+    fd.set("letra", letra); fd.set("cuit_emisor", cuits.emisor ?? ""); fd.set("cuit_receptor", cuits.receptor ?? ""); fd.set("origen", origen ?? "manual");
     const res = await fetch("/api/facturas", { method: "POST", body: fd });
     const body = await res.json().catch(() => ({}));
     setEnviando(false);
@@ -83,6 +84,10 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <div><label className="label" htmlFor="tipo_cbte">Tipo</label>
               <select id="tipo_cbte" className="input" value={d.tipo_cbte} onChange={set("tipo_cbte")}>{["A", "B", "C", "M", "NC", "ND"].map((t) => <option key={t}>{t}</option>)}</select></div>
+            {(d.tipo_cbte === "NC" || d.tipo_cbte === "ND") && (
+              <div><label className="label" htmlFor="letra">Letra</label>
+                <select id="letra" className="input" value={letra} onChange={(e) => setLetra(e.target.value)}>{["A", "B", "C", "M"].map((t) => <option key={t}>{t}</option>)}</select></div>
+            )}
             {num("punto_venta", "Punto de venta")}{num("numero", "Número")}
             <div><label className="label" htmlFor="fecha_emision">Fecha de emisión</label><input id="fecha_emision" type="date" required className="input" value={d.fecha_emision} onChange={set("fecha_emision")} /></div>
           </div>

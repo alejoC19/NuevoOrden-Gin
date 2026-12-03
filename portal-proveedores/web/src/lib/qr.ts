@@ -2,10 +2,13 @@
 // El QR contiene una URL: https://www.afip.gob.ar/fe/qr/?p=<JSON en base64>
 export type TipoCbte = "A" | "B" | "C" | "M" | "NC" | "ND";
 
+export type Letra = "A" | "B" | "C" | "M";
+
 export interface DatosQr {
   cuitEmisor: string;
   cuitReceptor: string | null;
   tipoCbte: TipoCbte;
+  letra: Letra;
   codigoTipoCmp: number;
   puntoVenta: number;
   numero: number;
@@ -20,6 +23,11 @@ export interface DatosQr {
 const TIPOS: Record<number, TipoCbte> = {
   1: "A", 2: "ND", 3: "NC", 6: "B", 7: "ND", 8: "NC",
   11: "C", 12: "ND", 13: "NC", 51: "M", 52: "ND", 53: "NC",
+};
+
+// Letra de cada código de comprobante (las NC/ND la necesitan para Bejerman)
+const LETRAS: Record<number, Letra> = {
+  1: "A", 2: "A", 3: "A", 6: "B", 7: "B", 8: "B", 11: "C", 12: "C", 13: "C", 51: "M", 52: "M", 53: "M",
 };
 
 export function parseQrAfip(contenido: string): DatosQr | null {
@@ -37,6 +45,7 @@ export function parseQrAfip(contenido: string): DatosQr | null {
       cuitEmisor: String(json.cuit).padStart(11, "0"),
       cuitReceptor: cuitRec,
       tipoCbte: tipo,
+      letra: LETRAS[Number(json.tipoCmp)],
       codigoTipoCmp: Number(json.tipoCmp),
       puntoVenta: Number(json.ptoVta),
       numero: Number(json.nroCmp),

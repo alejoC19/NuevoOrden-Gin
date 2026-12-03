@@ -30,6 +30,15 @@ python main.py
 - **Retenciones:** NO se calculan (fase 2). El total mostrado es bruto.
 - **Control ARCA…:** elegís la empresa y cargás el CSV de «Mis Comprobantes → Recibidos» de su CUIT. Lista las facturas en ARCA que no se subieron al portal, las del portal que no están en ARCA (solo dentro del período del CSV) y las de importe distinto. Exporta a Excel.
 
+## Export a Bejerman (etapa 6)
+Genera la planilla de carga de compras de Bejerman (formato del modelo `COMPRAS_MEDPAGO.XLS`, archivo `.xls`) por empresa y semana de carga.
+- **Formato:** `bejerman_layout.json` (columnas, valores fijos, códigos de comprobante, de percepciones y descripciones de conceptos). Se edita ahí, sin tocar código.
+- **Una fila por alícuota de IVA:** un comprobante con dos alícuotas se carga dos veces. Las percepciones y el no gravado van una sola vez. Las NC van en negativo.
+- **Códigos de proveedor:** son por empresa (cada una tiene su base en Bejerman). «Códigos de Bejerman…» los carga desde el CSV del maestro de proveedores.
+- **Desglose impositivo…:** si el IVA no coincide con una alícuota estándar, o hay percepciones, hay que indicar el desglose (alícuotas, no gravado y percepciones por tipo: `IVA`, `IIBB_CABA`, `GANANCIAS`).
+- Las facturas que no se pueden exportar se informan con el motivo y no se incluyen. Las exportadas se marcan para no repetirlas por error.
+- El concepto de cada factura es el **código de Bejerman** (ej. `AG`).
+
 ## Integrarlo en gestion_cc
 Copiar la carpeta `compras/` y, en la pestaña que corresponda: `from compras.ui import crear_modulo_compras; crear_modulo_compras(frame)`.
 

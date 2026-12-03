@@ -88,3 +88,16 @@ class ApiCompras:
             "p_empresa": empresa_id, "p_proveedor": proveedor_id, "p_semana": semana,
             "p_nro": nro_op, "p_fecha": fecha_pago, "p_facturas": facturas})
         return r.json()
+
+    def listar_empresas(self) -> list[dict]:
+        return self._pedir("GET", "/rest/v1/empresas", params={"select": "id,nombre,cuit", "order": "nombre"}).json()
+
+    def listar_codigos_bejerman(self) -> dict[tuple[str, str], str]:
+        filas = self._pedir("GET", "/rest/v1/proveedor_codigos_bejerman", params={"select": "*", "limit": "20000"}).json()
+        return {(c["empresa_id"], c["proveedor_id"]): c["codigo"] for c in filas}
+
+    def guardar_codigos_bejerman(self, empresa_id: str, codigos: dict[str, str]) -> None:
+        """codigos: proveedor_id → código. Inserta o actualiza."""
+        cuerpo = [{"empresa_id": empresa_id, "proveedor_id": p, "codigo": c} for p, c in codigos.items()]
+        self._pedir("POST", "/rest/v1/proveedor_codigos_bejerman", params={"on_conflict": "empresa_id,proveedor_id"}, json=cuerpo,
+                    headers={"Prefer": "resolution=merge-duplicates,return=minimal"})

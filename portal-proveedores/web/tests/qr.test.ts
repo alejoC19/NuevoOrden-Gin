@@ -22,6 +22,11 @@ describe("parseQrAfip", () => {
     expect(parseQrAfip("hola")).toBeNull();
     expect(parseQrAfip(crear({ ...base, tipoCmp: 999 }))).toBeNull();
   });
+  it("informa la letra, también en notas de crédito", () => {
+    expect(parseQrAfip(crear({ ...base, tipoCmp: 3 }))).toMatchObject({ tipoCbte: "NC", letra: "A" });
+    expect(parseQrAfip(crear({ ...base, tipoCmp: 8 }))).toMatchObject({ tipoCbte: "NC", letra: "B" });
+    expect(parseQrAfip(crear(base))!.letra).toBe("A");
+  });
   it("sin CUIT receptor si el documento no es CUIT", () => {
     expect(parseQrAfip(crear({ ...base, tipoDocRec: 96 }))!.cuitReceptor).toBeNull();
   });
