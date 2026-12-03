@@ -77,6 +77,13 @@ describe("parsearDesglose", () => {
   });
 });
 
+describe("código de proveedor", () => {
+  it("sin ceros va como número y con ceros adelante se respeta como texto", () => {
+    expect(filasFactura(aysa(), "704")[0].cod_proveedor).toBe(704);
+    expect(filasFactura(aysa(), "000704")[0].cod_proveedor).toBe("000704");
+  });
+});
+
 describe("aplicarFormatoCuit", () => {
   const [fila] = filasFactura(aysa(), "704");
   it("número: no cambia nada", () => expect(aplicarFormatoCuit([fila], "numero")[0].documento).toBe(30709565075));
