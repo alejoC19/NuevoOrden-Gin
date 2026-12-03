@@ -16,7 +16,8 @@ export async function middleware(req: NextRequest) {
     },
   });
   const { data: { user } } = await supabase.auth.getUser();
-  const enLogin = req.nextUrl.pathname.startsWith("/login"); if (req.nextUrl.pathname.startsWith("/qrtest")) return res;
+  const enLogin = req.nextUrl.pathname.startsWith("/login");
+  if (req.nextUrl.pathname.startsWith("/auth/confirm")) return res; // links de los mails: todavía no hay sesión if (req.nextUrl.pathname.startsWith("/qrtest")) return res;
   if (!user && !enLogin) return NextResponse.redirect(new URL("/login", req.url));
   if (user && enLogin) return NextResponse.redirect(new URL("/facturas", req.url));
   return res;

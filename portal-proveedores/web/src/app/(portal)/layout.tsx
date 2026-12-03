@@ -16,6 +16,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <Link href="/subir" className="hover:underline">Subir factura</Link>
           <Link href="/facturas" className="hover:underline">Mis facturas</Link>
           <Link href="/datos" className="hover:underline">Mis datos</Link>
+          {user.app_metadata?.rol === "admin" && <Link href="/admin/proveedores" className="hover:underline">Proveedores</Link>}
           <span className="ml-auto text-gray-500">{prov?.razon_social ?? user.email}</span>
           <SalirBoton />
         </div>
