@@ -1,0 +1,19 @@
+{
+  "_nota": "Formato de la planilla de carga de compras de Bejerman (modelo COMPRAS_MEDPAGO.XLS). Editar acá, no en el código. Valores marcados PENDIENTE: confirmar con Bejerman.",
+  "columnas": [
+    ["Fecha", "fecha"], ["Comprobante", "comprobante"], ["Letra", "letra"], ["Punto de  Venta.", "pv"], ["Numero", "numero"],
+    ["CondicionPago", "condicion_pago"], ["Moneda", "moneda"], ["Codigo Proveedor Flex", "cod_proveedor"], ["Razon Social", "razon_social"],
+    ["Documento", "documento"], ["TipoItem", "tipo_item"], ["Código", "codigo"], ["Producto", "producto"], ["Cant1.", "cant1"], ["Cant2.", "cant2"],
+    ["Precio Unitario", "precio"], ["IVA Item", "iva_item"], ["Neto Item", "neto_item"], ["Total Comprobante", "total"], ["Fvto", "fvto"],
+    ["P.IVA", "p_iva_cod"], ["Importe", "p_iva_imp"], ["P.IIBB", "p_iibb_cod"], ["Importe", "p_iibb_imp"], ["P.Gcias", "p_gcias_cod"], ["Importe", "p_gcias_imp"],
+    ["Otros", "otros_cod"], ["Importe", "otros_imp"], ["Cod. Caja", "cod_caja"]
+  ],
+  "valores_fijos": { "condicion_pago": 100, "moneda": 1, "tipo_item": "C", "no_gravado_codigo": "NOGR" },
+  "comprobantes": { "A": "FC", "B": "FC", "C": "FC", "M": "FC", "NC": "NC", "ND": "ND" },
+  "percepciones": {
+    "IVA":       { "codigo": "2408", "columna": "p_iva" },
+    "IIBB_CABA": { "codigo": "DN38", "columna": "p_iibb" },
+    "GANANCIAS": { "codigo": null,   "columna": "p_gcias" }
+  },
+  "conceptos": { "AG": "Aguas estacionamiento" }
+}

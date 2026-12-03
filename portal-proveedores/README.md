@@ -51,6 +51,10 @@ npm run dev                    # http://localhost:3000
 
 Los E2E usan usuarios de prueba reales (`prov1@example.com`, `prov2@example.com`) y necesitan `E2E_PASSWORD` (archivo `web/.env.e2e`, ignorado por git, o variable de entorno). Cada corrida sube facturas con números nuevos al azar. Si Chromium está en otra ruta: `PW_CHROMIUM_PATH=/ruta/a/chromium npm run e2e`.
 
+## Compras desde la web (admin)
+- **Bandeja de Compras** (`/admin/facturas`): todas las facturas, filtros, Ver PDF, aprobar/observar/rechazar, concepto y centro de costo, Excel simple.
+- **Exportar a Bejerman** (`/admin/bejerman`): por empresa; se completa el código de proveedor, el concepto y el desglose (alícuotas, no gravado, percepciones) y se baja la planilla `.xls` con el formato del modelo. Marca las facturas como exportadas. La lógica es un port de `gestion_cc_compras/compras/bejerman.py` (`web/src/lib/bejerman.ts`) y el formato vive en `web/src/lib/bejerman_layout.json` (copia del de escritorio: si cambia uno, cambiar el otro).
+
 ## Deploy (Vercel)
 1. Proyecto de Vercel con **Root Directory = `portal-proveedores/web`**, framework Next.js.
 2. Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (públicas) y **`SUPABASE_SERVICE_ROLE_KEY`** (solo servidor; únicamente la usa «Importar e invitar»).
