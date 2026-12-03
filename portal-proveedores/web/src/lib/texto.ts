@@ -8,6 +8,11 @@ export interface DatosTexto {
   total?: number;
   /** Letra, solo en liquidaciones de servicios públicos (ej. AySA «A17»): se cargan como factura A o B. */
   tipo?: "A" | "B";
+  /** Desglose de la tabla «Tasas e Impuestos» de la liquidación (solo AySA y similares). */
+  neto?: number;
+  iva?: number;
+  percepciones?: number;
+  otrosTributos?: number;
 }
 
 const numAr = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
@@ -33,5 +38,14 @@ export function extraerDatosDeTexto(texto: string): DatosTexto {
   if (cesp) out.cae ??= cesp[1];
   const deb = t.match(/Total a debitar(?: el \d{2}\/\d{2}\/\d{4})?\s*\$?\s*([\d.]+,\d{2})/i);
   if (deb) out.total ??= numAr(deb[1]);
+  // Tabla «Tasas e Impuestos»: «IVA Base 27.000% 221.337,33 59.761,08», «Perc. IVA 3.000% base importe», «Financiamiento ERAS …»
+  const ivaBase = t.match(/IVA Base\s+[\d.]+%\s*([\d.]+,\d{2})\s+([\d.]+,\d{2})/i);
+  if (ivaBase) {
+    out.neto = numAr(ivaBase[1]);
+    out.iva = numAr(ivaBase[2]);
+    const suma = (re: RegExp) => Math.round([...t.matchAll(re)].reduce((a, m) => a + numAr(m[1]), 0) * 100) / 100;
+    out.percepciones = suma(/Perc\.[^%\d]*[\d.]+%\s*[\d.]+,\d{2}\s+([\d.]+,\d{2})/gi);
+    out.otrosTributos = suma(/Financiamiento[^%\d]*[\d.]+%\s*[\d.]+,\d{2}\s+([\d.]+,\d{2})/gi);
+  }
   return out;
 }

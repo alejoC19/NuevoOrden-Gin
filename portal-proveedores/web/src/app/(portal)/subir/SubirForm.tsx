@@ -39,7 +39,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
           const emp = empresas.find((x) => x.id === empresaId);
           const emisor = t.cuits.find((c) => c !== emp?.cuit) ?? null;
           setCuits({ emisor, receptor: emp?.cuit && t.cuits.includes(emp.cuit) ? emp.cuit : null });
-          setD({ ...vacio, tipo_cbte: t.tipo ?? "A", punto_venta: t.puntoVenta ? String(t.puntoVenta) : "", numero: t.numero ? String(t.numero) : "", fecha_emision: t.fechaEmision ?? "", total: t.total ? String(t.total) : "", cae: t.cae ?? "" });
+          setD({ ...vacio, tipo_cbte: t.tipo ?? "A", punto_venta: t.puntoVenta ? String(t.puntoVenta) : "", numero: t.numero ? String(t.numero) : "", fecha_emision: t.fechaEmision ?? "", neto: t.neto ? String(t.neto) : "", iva: t.iva ? String(t.iva) : "", percepciones: String(t.percepciones ?? 0), otros_tributos: String(t.otrosTributos ?? 0), total: t.total ? String(t.total) : "", cae: t.cae ?? "" });
           setOrigen("texto");
         } else setOrigen("manual");
       }
