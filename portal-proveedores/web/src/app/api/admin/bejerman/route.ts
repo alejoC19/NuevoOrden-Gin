@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { prepararExport, type FacturaBej } from "@/lib/bejerman";
+import { aplicarFormatoCuit, prepararExport, type FacturaBej, type FormatoCuit } from "@/lib/bejerman";
 import { escribirXls } from "@/lib/bejerman-xls";
 import { facturasParaExportar, mapaCodigos } from "@/lib/bejerman-datos";
 
@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
   if (user?.app_metadata?.rol !== "admin") return NextResponse.json({ error: "No autorizado" }, { status: 403 });
-  const b = (await req.json()) as { empresa_id: string; incluir_ya?: boolean; semana?: string };
+  const b = (await req.json()) as { empresa_id: string; incluir_ya?: boolean; semana?: string; formato_cuit?: FormatoCuit };
   if (!b.empresa_id) return NextResponse.json({ error: "Elegí la empresa." }, { status: 400 });
 
   const facturas = (await facturasParaExportar(supabase, b.empresa_id, !!b.incluir_ya, b.semana)) as unknown as FacturaBej[];
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   // El importador de Bejerman busca el archivo por su nombre: el mismo que el modelo (COMPRAS_MEDPAGO.XLS).
   const nombre = "COMPRAS_MEDPAGO.XLS";
   const resumen = encodeURIComponent(JSON.stringify({ comprobantes: r.exportadas.length, filas: r.filas.length, errores: r.errores }));
-  return new NextResponse(new Uint8Array(escribirXls(r.filas)), { headers: {
+  return new NextResponse(new Uint8Array(escribirXls(aplicarFormatoCuit(r.filas, b.formato_cuit === "texto" || b.formato_cuit === "guiones" ? b.formato_cuit : "numero"))), { headers: {
     "Content-Type": "application/vnd.ms-excel",
     "Content-Disposition": `attachment; filename="${nombre}"`,
     "X-Resumen": resumen, "Access-Control-Expose-Headers": "X-Resumen, Content-Disposition",

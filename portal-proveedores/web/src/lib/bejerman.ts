@@ -96,6 +96,17 @@ export function filasFactura(f: FacturaBej, codigoProveedor: string | undefined,
   });
 }
 
+export type FormatoCuit = "numero" | "texto" | "guiones";
+
+/** Cómo va el CUIT en la columna «Documento»: número (como el modelo), texto sin guiones o texto con guiones (30-70956507-5). */
+export function aplicarFormatoCuit(filas: Fila[], formato: FormatoCuit): Fila[] {
+  if (formato === "numero") return filas;
+  return filas.map((f) => {
+    const c = String(f.documento).replace(/\D/g, "");
+    return { ...f, documento: formato === "guiones" ? `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}` : c };
+  });
+}
+
 export interface ResultadoExport { filas: Fila[]; exportadas: string[]; errores: string[] }
 
 /** `codigos`: «empresa_id|proveedor_id» → código de Bejerman. Las que fallan se informan y no se exportan. */
