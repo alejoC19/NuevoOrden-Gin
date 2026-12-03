@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta Portal de Proveedores</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1f2937;--mut:#6b7280;--br:#e5e7eb;--pri:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#111827;color:#fff;padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header b{margin-right:12px}
+nav button{background:#1f2937;color:#d1d5db;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:var(--pri);color:#fff}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--br);border-radius:10px;padding:22px;margin-bottom:16px}
+h2{margin:0 0 14px;font-size:20px}label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:6px;font:inherit}
+.btn{background:var(--pri);color:#fff;border:0;padding:10px 18px;border-radius:6px;font:inherit;cursor:pointer;margin-top:16px}
+.btn.s{background:#fff;color:var(--ink);border:1px solid #d1d5db;margin:0 6px 0 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.drop{border:2px dashed #9ca3af;border-radius:10px;padding:26px;text-align:center;color:var(--mut)}
+.ok{color:#047857;font-weight:600;margin:10px 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--br);font-size:14px}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+.p{padding:2px 9px;border-radius:99px;font-size:12px;color:#fff;white-space:nowrap}
+.subida{background:#6b7280}.validada{background:#2563eb}.observada{background:#d97706}.rechazada{background:#dc2626}.aprobada,.pagada{background:#059669}
+.warn{color:#b45309}.sm{font-size:13px;color:var(--mut)}.login{max-width:380px;margin:40px auto}
+.tag{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:6px;font-size:12px}
+section{display:none}section.on{display:block}
+</style></head><body>
+<header><b>Maqueta (datos de ejemplo)</b><nav id="nav"></nav></header>
+<main>
+<section id="login"><div class="card login"><h2>Portal de Proveedores</h2>
+<label>Email</label><input value="proveedor@empresa.com"><label>Contraseña</label><input type="password" value="••••••••">
+<button class="btn" style="width:100%">Ingresar</button><p class="sm" style="text-align:center">¿Olvidaste tu contraseña?</p>
+<p class="sm">Sin registro público: recibís una invitación por mail.</p></div></section>
+
+<section id="subir"><div class="card"><h2>Subir factura</h2>
+<label>Empresa a la que facturás</label><select><option>Taurusmania S.A.</option><option>Borders</option><option>Tajanat</option><option>Explotaciones Coloniales</option></select>
+<label>Archivo</label><div class="drop">Arrastrá el PDF acá o hacé clic<br><span class="sm">Solo PDF, máx. 5 MB</span></div>
+<div class="ok">✔ QR de ARCA leído: datos precargados</div>
+<div class="row"><div><label>Tipo</label><input value="A"></div><div><label>Punto de venta</label><input value="0003"></div><div><label>Número</label><input value="00001234"></div><div><label>Fecha de emisión</label><input value="02/01/2027"></div></div>
+<div class="row"><div><label>Neto</label><input value="1.000,00"></div><div><label>IVA</label><input value="210,00"></div><div><label>Percepciones / otros</label><input value="0,00"></div><div><label>Total</label><input value="1.210,00"></div></div>
+<label>N.º de orden de compra (opcional)</label><input placeholder="OC-0000">
+<p class="sm">Se valida: tu CUIT = emisor, CUIT de la empresa = receptor, no duplicada, total coherente, fecha no futura.</p>
+<button class="btn">Confirmar y enviar</button></div></section>
+
+<section id="mis"><div class="card"><h2>Mis facturas</h2>
+<div class="row"><select><option>Todas las empresas</option></select><select><option>Todos los estados</option></select><input placeholder="Desde"><input placeholder="Hasta"></div><br>
+<table><tr><th>Comprobante</th><th>Empresa</th><th>Total</th><th>Estado</th><th>Pago</th></tr>
+<tr><td>A 0003-00001234</td><td>Taurusmania</td><td>1.210,00</td><td><span class="p aprobada">Aprobada</span></td><td>Est. 2027-W03</td></tr>
+<tr><td>B 0001-00000088</td><td>Borders</td><td>500,00</td><td><span class="p observada">Observada</span><div class="warn sm">Motivo: falta punto de venta correcto</div><button class="btn s" style="margin-top:6px">Corregir</button></td><td>—</td></tr>
+<tr><td>A 0003-00001100</td><td>Taurusmania</td><td>3.000,00</td><td><span class="p pagada">Pagada</span></td><td>15/01/2027</td></tr>
+<tr><td>C 0002-00000005</td><td>Tajanat</td><td>8.000,00</td><td><span class="p subida">Subida</span></td><td>—</td></tr></table></div></section>
+
+<section id="datos"><div class="card"><h2>Mis datos</h2>
+<label>Razón social</label><input value="Limpieza Total S.R.L." disabled><label>CUIT</label><input value="30-11111111-8" disabled><label>Email</label><input value="prov1@example.com" disabled>
+<h2 style="margin-top:22px">Cambiar contraseña</h2><label>Nueva contraseña</label><input type="password"><button class="btn">Guardar</button></div></section>
+
+<section id="back"><div class="card"><h2>gestion_cc → Compras → Bandeja <span class="tag">escritorio</span></h2>
+<button class="btn s">Sincronizar</button><button class="btn s">Aprobar</button><button class="btn s">Observar…</button><button class="btn s">Rechazar</button>
+<div class="row" style="margin:14px 0"><select><option>Empresa: todas</option></select><select><option>Estado: subida</option></select><select><option>Semana: 2027-W02</option></select><input placeholder="Proveedor"></div>
+<table><tr><th></th><th>Proveedor</th><th>Cbte</th><th>Total</th><th>Estado</th><th>Concepto</th><th>C. costo</th></tr>
+<tr><td>☐</td><td>Limpieza Total</td><td>A 3-1234</td><td>1.210,00</td><td><span class="p subida">subida</span></td><td>Limpieza</td><td>PLAYA-GENERAL</td></tr>
+<tr><td>☐</td><td>Seguridad Norte</td><td>A 1-77</td><td>95.000,00</td><td><span class="p subida">subida</span></td><td>Seguridad</td><td class="warn">⚠ completar</td></tr>
+<tr><td>☐</td><td>Juan Pérez</td><td>C 1-5</td><td>8.000,00</td><td><span class="p subida">subida</span></td><td class="warn">⚠ completar</td><td class="warn">⚠ completar</td></tr></table>
+<p class="sm">PDFs guardados en M:\Administracion\Compras\{Empresa}\{AAAA}\{AAAA-Www}\…</p></div></section>
+</main>
+<script>
+const t=[["login","Login"],["subir","Subir factura"],["mis","Mis facturas"],["datos","Mis datos"],["back","Back office"]];
+const nav=document.getElementById("nav");
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.id===id))}
+t.forEach(([id,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.id=id;b.onclick=()=>go(id);nav.append(b)});go("login");
+</script></body></html>
