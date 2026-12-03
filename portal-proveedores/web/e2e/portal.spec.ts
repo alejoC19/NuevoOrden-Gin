@@ -133,6 +133,11 @@ test.describe("Aislamiento entre proveedores (RLS)", () => {
     expect((await page.request.get("/api/admin/facturas/export")).status()).toBe(403);
     const r = await page.request.patch("/api/admin/facturas/00000000-0000-0000-0000-000000000000", { data: { estado: "aprobada" } });
     expect(r.status()).toBe(403);
+    // Exportación a Bejerman: tampoco
+    await page.goto("/admin/bejerman");
+    await expect(page).toHaveURL(/\/facturas$/);
+    expect((await page.request.post("/api/admin/bejerman", { data: { empresa_id: "x" } })).status()).toBe(403);
+    expect((await page.request.put("/api/admin/bejerman/codigo", { data: { empresa_id: "x", proveedor_id: "y", codigo: "1" } })).status()).toBe(403);
   });
 
   test("un proveedor no ve en pantalla las facturas de otro", async ({ page, browser }) => {
