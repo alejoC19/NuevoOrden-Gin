@@ -19,7 +19,8 @@ export async function POST(req: Request) {
   const { error } = await supabase.from("facturas").update({ exportada_bejerman: new Date().toISOString() }).in("id", r.exportadas);
   if (error) return NextResponse.json({ error: "No se pudo marcar como exportadas: " + error.message }, { status: 500 });
 
-  const nombre = `COMPRAS_${facturas[0].empresas.nombre.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "")}_${new Date().toISOString().slice(0, 10)}.xls`;
+  // El importador de Bejerman busca el archivo por su nombre: el mismo que el modelo (COMPRAS_MEDPAGO.XLS).
+  const nombre = "COMPRAS_MEDPAGO.XLS";
   const resumen = encodeURIComponent(JSON.stringify({ comprobantes: r.exportadas.length, filas: r.filas.length, errores: r.errores }));
   return new NextResponse(new Uint8Array(escribirXls(r.filas)), { headers: {
     "Content-Type": "application/vnd.ms-excel",
