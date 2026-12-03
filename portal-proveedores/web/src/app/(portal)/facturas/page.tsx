@@ -38,7 +38,7 @@ export default async function MisFacturas({ searchParams }: { searchParams: Prom
       {error && <p role="alert" className="text-sm text-red-600">No se pudieron cargar las facturas.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase text-gray-500"><tr><th className="py-2">Comprobante</th><th>Empresa</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Pago</th></tr></thead>
+          <thead className="text-xs uppercase text-gray-500"><tr><th className="py-2">Comprobante</th><th>Empresa</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Pago</th><th>PDF</th></tr></thead>
           <tbody>
             {facturas?.map((x) => (
               <tr key={x.id} className="border-t align-top">
@@ -51,9 +51,10 @@ export default async function MisFacturas({ searchParams }: { searchParams: Prom
                   {x.estado === "observada" && x.motivo_observacion && <div className="mt-1 text-xs text-amber-700">Motivo: {x.motivo_observacion}</div>}
                 </td>
                 <td>{x.fecha_pago ? fmtFecha(x.fecha_pago) : x.semana_pago ? `Est. ${x.semana_pago}` : "—"}</td>
+                <td><a href={`/api/facturas/${x.id}/pdf`} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">Ver PDF</a></td>
               </tr>
             ))}
-            {facturas?.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-gray-500">Todavía no hay facturas.</td></tr>}
+            {facturas?.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-gray-500">Todavía no hay facturas.</td></tr>}
           </tbody>
         </table>
       </div>

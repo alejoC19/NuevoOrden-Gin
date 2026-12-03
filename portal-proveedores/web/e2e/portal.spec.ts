@@ -108,6 +108,23 @@ test.describe("Aislamiento entre proveedores (RLS)", () => {
     return c;
   };
 
+  test("«Ver PDF» abre el PDF propio y un proveedor ajeno no puede abrirlo", async ({ page, browser }) => {
+    const numero = numeroNuevo();
+    await login(page, USUARIOS.prov1.email);
+    await subirFactura(page, await crearPdfConQr({ cuitEmisor: USUARIOS.prov1.cuit, numero }));
+    await page.getByRole("button", { name: "Confirmar y enviar" }).click();
+    const fila = page.getByRole("row").filter({ hasText: ID(numero) });
+    const href = await fila.getByRole("link", { name: "Ver PDF" }).getAttribute("href");
+    const propio = await page.request.get(href!);
+    expect(propio.status()).toBe(200);
+    expect(propio.headers()["content-type"]).toContain("pdf");
+    expect((await propio.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+    const otro = await (await browser.newContext()).newPage();
+    await login(otro, USUARIOS.prov2.email);
+    expect((await otro.request.get(href!)).status()).toBe(404);
+  });
+
   test("un proveedor no ve en pantalla las facturas de otro", async ({ page, browser }) => {
     const numero = numeroNuevo();
     await login(page, USUARIOS.prov1.email);
