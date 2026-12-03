@@ -129,11 +129,12 @@ export default function ExportarBejerman({ empresas, empresaId, incluirYa, seman
   const router = useRouter();
   const [informe, setInforme] = useState<string[] | null>(null);
   const [generando, setGenerando] = useState(false);
+  const [formatoCuit, setFormatoCuit] = useState<"numero" | "texto" | "guiones">("numero");
   const listas = items.filter((i) => !i.error).length;
 
   async function generar() {
     setGenerando(true); setInforme(null);
-    const r = await fetch("/api/admin/bejerman", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ empresa_id: empresaId, incluir_ya: incluirYa, semana }) });
+    const r = await fetch("/api/admin/bejerman", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ empresa_id: empresaId, incluir_ya: incluirYa, semana, formato_cuit: formatoCuit }) });
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
       setGenerando(false);
@@ -161,6 +162,10 @@ export default function ExportarBejerman({ empresas, empresaId, incluirYa, seman
         <>
           <div className="mb-3 flex items-center justify-between text-sm">
             <span>{items.length} factura(s): <b>{listas} listas</b>, {items.length - listas} con algo para completar.</span>
+            <label className="flex items-center gap-2 text-xs text-gray-600">CUIT en la planilla
+              <select className="input !w-auto !py-1 text-xs" value={formatoCuit} onChange={(e) => setFormatoCuit(e.target.value as typeof formatoCuit)} aria-label="Formato del CUIT">
+                <option value="numero">Número (como el modelo)</option><option value="texto">Texto sin guiones</option><option value="guiones">Texto con guiones</option>
+              </select></label>
             <button className="btn" onClick={generar} disabled={generando || listas === 0}>{generando ? "Generando…" : `Generar planilla (${listas})`}</button>
           </div>
           {informe && <div className="mb-3 rounded border border-gray-300 bg-gray-50 p-3 text-sm" role="status">{informe.map((l, i) => <div key={i}>{l}</div>)}</div>}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import * as XLSX from "xlsx";
-import { LAYOUT, desglose, filasFactura, parsearDesglose, prepararExport, type FacturaBej } from "@/lib/bejerman";
+import { LAYOUT, aplicarFormatoCuit, desglose, filasFactura, parsearDesglose, prepararExport, type FacturaBej } from "@/lib/bejerman";
 import { escribirXls } from "@/lib/bejerman-xls";
 
 const aysa = (o: Partial<FacturaBej> = {}): FacturaBej => ({
@@ -74,5 +74,14 @@ describe("parsearDesglose", () => {
     expect(() => parsearDesglose("21:100", "", "")).toThrow(/tasa:neto:iva/);
     expect(() => parsearDesglose("21:100:21", "", "IVA")).toThrow(/TIPO:importe/);
     expect(() => parsearDesglose("21:abc:21", "", "")).toThrow(/número/);
+  });
+});
+
+describe("aplicarFormatoCuit", () => {
+  const [fila] = filasFactura(aysa(), "704");
+  it("número: no cambia nada", () => expect(aplicarFormatoCuit([fila], "numero")[0].documento).toBe(30709565075));
+  it("texto sin guiones y texto con guiones", () => {
+    expect(aplicarFormatoCuit([fila], "texto")[0].documento).toBe("30709565075");
+    expect(aplicarFormatoCuit([fila], "guiones")[0].documento).toBe("30-70956507-5");
   });
 });
