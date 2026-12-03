@@ -5,7 +5,7 @@ import { validarFactura, validarCae } from "@/lib/validaciones";
 import type { TipoCbte } from "@/lib/qr";
 
 const MAX = 5 * 1024 * 1024;
-const TIPOS = ["A", "B", "C", "M", "NC", "ND"];
+const TIPOS = ["A", "B", "C", "M", "NC", "ND", "LSP"];
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/\./g, "").replace(",", ".") || NaN);
 const numDirecto = (v: FormDataEntryValue | null) => { const s = String(v ?? "").trim(); return s === "" ? 0 : Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); };
 const bad = (errores: string[], status = 400) => NextResponse.json({ errores }, { status });
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
   const LETRAS = ["A", "B", "C", "M"];
   const letra = LETRAS.includes(tipo) ? tipo : String(fd.get("letra"));
-  if (!LETRAS.includes(letra)) return bad(["Indicá la letra de la nota (A, B, C o M)."]);
+  if (!LETRAS.includes(letra)) return bad(["Indicá la letra del comprobante (A, B, C o M)."]);
 
   // RLS: el proveedor solo ve su propia ficha
   const { data: prov } = await supabase.from("proveedores").select("id, cuit, activo").maybeSingle();

@@ -6,6 +6,9 @@ export interface DatosTexto {
   fechaEmision?: string;
   cae?: string;
   total?: number;
+  /** Solo en liquidaciones de servicios públicos (LSP, códigos 17/18 de ARCA). */
+  tipo?: "LSP";
+  letra?: "A" | "B";
 }
 
 const numAr = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
@@ -25,8 +28,8 @@ export function extraerDatosDeTexto(texto: string): DatosTexto {
   const tot = t.match(/Importe Total:?\s*\$?\s*([\d.]+,\d{2})/i);
   if (tot) out.total = numAr(tot[1]);
   // Liquidación de servicios públicos (ej. AySA): «LSP … A17 N° 0106A12511530», «C.E.S.P: …», «Total a debitar $ …»
-  const lsp = t.match(/LSP\b.{0,80}?\bN[°ºo.]*\s*(\d{4})[A-Z](\d{8})\b/i);
-  if (lsp) { out.puntoVenta ??= Number(lsp[1]); out.numero ??= Number(lsp[2]); }
+  const lsp = t.match(/LSP\b.{0,80}?\b([AB])\s?1[78]\s+N[°ºo.]*\s*(\d{4})[A-Z](\d{8})\b/i);
+  if (lsp) { out.tipo = "LSP"; out.letra = lsp[1].toUpperCase() as "A" | "B"; out.puntoVenta ??= Number(lsp[2]); out.numero ??= Number(lsp[3]); }
   const cesp = t.match(/C\.?E\.?S\.?P\.?:?\s*(\d{14})/i);
   if (cesp) out.cae ??= cesp[1];
   const deb = t.match(/Total a debitar(?: el \d{2}\/\d{2}\/\d{4})?\s*\$?\s*([\d.]+,\d{2})/i);

@@ -39,7 +39,8 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
           const emp = empresas.find((x) => x.id === empresaId);
           const emisor = t.cuits.find((c) => c !== emp?.cuit) ?? null;
           setCuits({ emisor, receptor: emp?.cuit && t.cuits.includes(emp.cuit) ? emp.cuit : null });
-          setD({ ...vacio, punto_venta: t.puntoVenta ? String(t.puntoVenta) : "", numero: t.numero ? String(t.numero) : "", fecha_emision: t.fechaEmision ?? "", total: t.total ? String(t.total) : "", cae: t.cae ?? "" });
+          if (t.letra) setLetra(t.letra);
+          setD({ ...vacio, tipo_cbte: t.tipo ?? "A", punto_venta: t.puntoVenta ? String(t.puntoVenta) : "", numero: t.numero ? String(t.numero) : "", fecha_emision: t.fechaEmision ?? "", total: t.total ? String(t.total) : "", cae: t.cae ?? "" });
           setOrigen("texto");
         } else setOrigen("manual");
       }
@@ -83,8 +84,8 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <div><label className="label" htmlFor="tipo_cbte">Tipo</label>
-              <select id="tipo_cbte" className="input" value={d.tipo_cbte} onChange={set("tipo_cbte")}>{["A", "B", "C", "M", "NC", "ND"].map((t) => <option key={t}>{t}</option>)}</select></div>
-            {(d.tipo_cbte === "NC" || d.tipo_cbte === "ND") && (
+              <select id="tipo_cbte" className="input" value={d.tipo_cbte} onChange={set("tipo_cbte")}>{["A", "B", "C", "M", "NC", "ND", "LSP"].map((t) => <option key={t}>{t}</option>)}</select></div>
+            {(d.tipo_cbte === "NC" || d.tipo_cbte === "ND" || d.tipo_cbte === "LSP") && (
               <div><label className="label" htmlFor="letra">Letra</label>
                 <select id="letra" className="input" value={letra} onChange={(e) => setLetra(e.target.value)}>{["A", "B", "C", "M"].map((t) => <option key={t}>{t}</option>)}</select></div>
             )}

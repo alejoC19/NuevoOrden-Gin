@@ -16,6 +16,10 @@ describe("parseQrAfip", () => {
     expect(parseQrAfip(crear({ ...base, tipoCmp: 11 }))!.tipoCbte).toBe("C");
     expect(parseQrAfip(crear({ ...base, tipoCmp: 3 }))!.tipoCbte).toBe("NC");
   });
+  it("mapea las liquidaciones de servicios públicos (17 y 18) como LSP con su letra", () => {
+    expect(parseQrAfip(crear({ ...base, tipoCmp: 17 }))).toMatchObject({ tipoCbte: "LSP", letra: "A" });
+    expect(parseQrAfip(crear({ ...base, tipoCmp: 18 }))).toMatchObject({ tipoCbte: "LSP", letra: "B" });
+  });
   it("rechaza URLs de otro dominio, base64 roto y comprobantes desconocidos", () => {
     expect(parseQrAfip("https://evil.com/?p=" + Buffer.from("{}").toString("base64"))).toBeNull();
     expect(parseQrAfip("https://www.afip.gob.ar/fe/qr/?p=%%%")).toBeNull();
