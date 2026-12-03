@@ -17,6 +17,7 @@ from .config import cargar_config
 from .clasificacion import cambios_de_aprobacion, clasificacion_efectiva
 from .flujo import REQUIERE_MOTIVO, cambios_de_estado
 from .sync import sincronizar
+from .ui_pagos import ControlArca, PropuestaOp
 
 COLUMNAS = [("proveedor", "Proveedor", 190), ("empresa", "Empresa", 130), ("cbte", "Comprobante", 130), ("fecha", "Emisión", 85),
             ("total", "Total", 100), ("estado", "Estado", 85), ("semana", "Semana pago/carga", 110), ("concepto", "Concepto", 120),
@@ -63,6 +64,8 @@ class BandejaCompras(ctk.CTkFrame):
         ctk.CTkButton(acc, text="Rechazar…", width=90, fg_color="#dc2626", command=lambda: self.cambiar("rechazada")).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Clasificar…", width=100, command=self.clasificar).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Proveedores…", width=110, command=self.mapeo_proveedores).pack(side="left", padx=4)
+        ctk.CTkButton(acc, text="Propuesta de OP…", width=130, fg_color="#1d4ed8", command=lambda: PropuestaOp(self, self.api, self.recargar)).pack(side="left", padx=4)
+        ctk.CTkButton(acc, text="Control ARCA…", width=120, fg_color="#1d4ed8", command=lambda: ControlArca(self, self.api)).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Abrir PDF", width=90, command=self.abrir_pdf).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Actualizar", width=90, command=self.recargar).pack(side="left", padx=4)
 

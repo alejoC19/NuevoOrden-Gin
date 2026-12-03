@@ -20,8 +20,15 @@ python main.py
 - **Semanas (etapa 5):** regla configurable en `config.local.json` → `regla_semanas` (código en `compras/semanas.py`, con tests):
   - `carga_por`: `"subida"` (fecha de subida, hora de Buenos Aires) o `"emision"`.
   - `pago_modo`: `"misma_semana"` o `"dias_condicion"` (carga + días de pago del proveedor).
-  - Se fija al aprobar. Nunca se programa en una semana ya pasada: el mínimo es la semana actual.
+  - `dia_pago`: día fijo de pago (por defecto `"miercoles"`). El pago es el primer miércoles igual o posterior a la fecha calculada; si hoy ya pasó el miércoles, va al siguiente.
+  - Se fija al aprobar. Nunca se programa un pago en el pasado.
   - **Valor por defecto provisorio** hasta que la gerencia defina la regla: carga por subida, pago en la misma semana.
+
+## Pagos y control (etapa 7)
+- **Propuesta de OP…:** por empresa y semana de pago, agrupa las facturas aprobadas por proveedor (las notas de crédito restan). Exporta a Excel (resumen + detalle). «Marcar programadas» pasa las facturas a `programada`.
+- **Registrar OP de Bejerman…:** elegís una fila (empresa + proveedor), cargás el N.º de OP y la fecha de pago, y las facturas pasan a `pagada`; el proveedor lo ve en el portal. Es atómico (función `registrar_op` de la base): o se registra todo o nada. No permite pagar dos veces ni mezclar empresas o proveedores.
+- **Retenciones:** NO se calculan (fase 2). El total mostrado es bruto.
+- **Control ARCA…:** elegís la empresa y cargás el CSV de «Mis Comprobantes → Recibidos» de su CUIT. Lista las facturas en ARCA que no se subieron al portal, las del portal que no están en ARCA (solo dentro del período del CSV) y las de importe distinto. Exporta a Excel.
 
 ## Integrarlo en gestion_cc
 Copiar la carpeta `compras/` y, en la pestaña que corresponda: `from compras.ui import crear_modulo_compras; crear_modulo_compras(frame)`.

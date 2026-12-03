@@ -9,6 +9,8 @@ from pathlib import Path
 
 from .semanas import ReglaSemanas
 
+DIAS = {"lunes": 0, "martes": 1, "miercoles": 2, "miércoles": 2, "jueves": 3, "viernes": 4, "sabado": 5, "sábado": 5, "domingo": 6}
+
 RAIZ = Path(__file__).resolve().parent.parent
 
 
@@ -33,4 +35,11 @@ def cargar_config(ruta: Path | None = None) -> Config:
         if not d.get(k):
             raise ValueError(f"Falta '{k}' en {ruta.name}.")
     return Config(d["supabase_url"].rstrip("/"), d["supabase_anon_key"], d["email"], Path(d["ruta_base_pdfs"]), d.get("password"),
-                  ReglaSemanas(**d.get("regla_semanas", {})))
+                  _regla(d.get("regla_semanas", {})))
+
+
+def _regla(d: dict) -> ReglaSemanas:
+    d = dict(d)
+    if isinstance(d.get("dia_pago"), str):
+        d["dia_pago"] = DIAS[d["dia_pago"].strip().lower()]
+    return ReglaSemanas(**d)

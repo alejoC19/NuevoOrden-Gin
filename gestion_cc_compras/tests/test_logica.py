@@ -100,3 +100,9 @@ def test_config_rechaza_service_role(tmp_path):
     ruta.write_text('{"supabase_url":"u","supabase_anon_key":"k","email":"e"}')
     with pytest.raises(ValueError, match="ruta_base_pdfs"):
         cargar_config(ruta)
+
+
+def test_config_acepta_dia_de_pago_por_nombre(tmp_path):
+    ruta = tmp_path / "c.json"
+    ruta.write_text('{"supabase_url":"u","supabase_anon_key":"k","email":"e","ruta_base_pdfs":"x","regla_semanas":{"dia_pago":"Miércoles"}}', encoding="utf-8")
+    assert cargar_config(ruta).regla.dia_pago == 2

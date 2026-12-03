@@ -1,7 +1,7 @@
 from datetime import date
 import pytest
 
-from compras.semanas import ReglaSemanas, semana_carga, semana_pago
+from compras.semanas import ReglaSemanas, fecha_de_pago, semana_carga, semana_pago
 from compras.clasificacion import cambios_de_aprobacion, clasificacion_efectiva
 
 
@@ -27,12 +27,27 @@ def test_subida_usa_hora_de_buenos_aires():
 def test_pago_misma_semana_y_con_dias():
     hoy = date(2027, 1, 12)
     assert semana_pago(fac(), ReglaSemanas(), 0, hoy) == "2027-W02"
-    assert semana_pago(fac(), ReglaSemanas(pago_modo="dias_condicion"), 30, hoy) == "2027-W06"
+    assert semana_pago(fac(), ReglaSemanas(pago_modo="dias_condicion"), 30, hoy) == "2027-W07"  # 11/2 es jueves → miércoles 17/2
     assert semana_pago(fac(), ReglaSemanas(pago_modo="dias_condicion"), 0, hoy) == "2027-W02"
 
 
 def test_pago_nunca_en_semana_pasada():
     assert semana_pago(fac(), ReglaSemanas("emision"), 0, date(2027, 2, 10)) == "2027-W06"
+
+
+def test_se_paga_los_miercoles():
+    r = ReglaSemanas()
+    assert fecha_de_pago(fac(), r, 0, date(2027, 1, 12)) == date(2027, 1, 13)  # martes → miércoles de esa semana
+    assert fecha_de_pago(fac(), r, 0, date(2027, 1, 13)) == date(2027, 1, 13)  # justo el miércoles
+    assert fecha_de_pago(fac(), r, 0, date(2027, 1, 14)) == date(2027, 1, 20)  # jueves → miércoles siguiente
+    assert fecha_de_pago(fac(), r, 0, date(2027, 1, 10)) == date(2027, 1, 13)  # domingo anterior a la carga
+
+
+def test_dia_de_pago_configurable_o_sin_dia_fijo():
+    assert fecha_de_pago(fac(), ReglaSemanas(dia_pago=4), 0, date(2027, 1, 12)) == date(2027, 1, 15)
+    assert fecha_de_pago(fac(), ReglaSemanas(dia_pago=None), 0, date(2027, 1, 12)) == date(2027, 1, 12)
+    with pytest.raises(ValueError):
+        ReglaSemanas(dia_pago=7)
 
 
 def test_borde_de_anio():

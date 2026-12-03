@@ -47,7 +47,11 @@ class ApiCompras:
             if r.status_code == 401 and intento == 1 and self._renovar():
                 continue
             if r.status_code >= 400:
-                raise ErrorApi(f"Error {r.status_code} de Supabase: {r.text[:200]}")
+                try:
+                    msg = r.json().get("message") or r.text[:200]
+                except ValueError:
+                    msg = r.text[:200]
+                raise ErrorApi(f"Error {r.status_code} de Supabase: {msg}")
             return r
         raise ErrorApi("Sesión vencida.")
 
@@ -77,3 +81,10 @@ class ApiCompras:
         if not r.json():
             raise ErrorApi("El proveedor no existe o no tenés permiso para modificarlo.")
         return r.json()[0]
+
+    def registrar_op(self, empresa_id: str, proveedor_id: str, semana: str, nro_op: str, fecha_pago: str, facturas: list[str]) -> str:
+        """Crea la OP y pasa las facturas a «pagada» en una sola transacción (función registrar_op de la base)."""
+        r = self._pedir("POST", "/rest/v1/rpc/registrar_op", json={
+            "p_empresa": empresa_id, "p_proveedor": proveedor_id, "p_semana": semana,
+            "p_nro": nro_op, "p_fecha": fecha_pago, "p_facturas": facturas})
+        return r.json()
