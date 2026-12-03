@@ -125,6 +125,16 @@ test.describe("Aislamiento entre proveedores (RLS)", () => {
     expect((await otro.request.get(href!)).status()).toBe(404);
   });
 
+  test("un proveedor no accede a la bandeja de Compras ni a sus acciones", async ({ page }) => {
+    await login(page, USUARIOS.prov1.email);
+    await page.goto("/admin/facturas");
+    await expect(page).toHaveURL(/\/facturas$/); // lo devuelve a «Mis facturas»
+    await expect(page.getByRole("link", { name: "Bandeja de Compras" })).toHaveCount(0);
+    expect((await page.request.get("/api/admin/facturas/export")).status()).toBe(403);
+    const r = await page.request.patch("/api/admin/facturas/00000000-0000-0000-0000-000000000000", { data: { estado: "aprobada" } });
+    expect(r.status()).toBe(403);
+  });
+
   test("un proveedor no ve en pantalla las facturas de otro", async ({ page, browser }) => {
     const numero = numeroNuevo();
     await login(page, USUARIOS.prov1.email);
