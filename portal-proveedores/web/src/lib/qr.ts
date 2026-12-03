@@ -1,6 +1,6 @@
 // Lectura del QR de comprobantes AFIP/ARCA.
 // El QR contiene una URL: https://www.afip.gob.ar/fe/qr/?p=<JSON en base64>
-export type TipoCbte = "A" | "B" | "C" | "M" | "NC" | "ND" | "LSP";
+export type TipoCbte = "A" | "B" | "C" | "M" | "NC" | "ND";
 
 export type Letra = "A" | "B" | "C" | "M";
 
@@ -19,11 +19,11 @@ export interface DatosQr {
 }
 
 // Códigos de tipo de comprobante de ARCA → tipo del portal.
-// Las NC/ND y las liquidaciones de servicios públicos (LSP, códigos 17 y 18) pierden la letra:
-// se guarda aparte en `letra` (el modelo distingue A/B/C/M/NC/ND/LSP).
+// Las NC/ND pierden la letra (el modelo solo distingue A/B/C/M/NC/ND).
+// Las liquidaciones de servicios públicos (17 y 18, ej. AySA) se cargan como factura A o B común.
 const TIPOS: Record<number, TipoCbte> = {
   1: "A", 2: "ND", 3: "NC", 6: "B", 7: "ND", 8: "NC",
-  11: "C", 12: "ND", 13: "NC", 51: "M", 52: "ND", 53: "NC", 17: "LSP", 18: "LSP",
+  11: "C", 12: "ND", 13: "NC", 51: "M", 52: "ND", 53: "NC", 17: "A", 18: "B",
 };
 
 // Letra de cada código de comprobante (las NC/ND la necesitan para Bejerman)
