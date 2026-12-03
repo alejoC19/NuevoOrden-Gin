@@ -2,7 +2,7 @@
 import requests
 
 SELECT_FACTURAS = ("*,empresas(nombre,cuit),"
-                   "proveedores(razon_social,cuit,concepto_default,centro_costo_default)")
+                   "proveedores(razon_social,cuit,dias_pago,concepto_default,centro_costo_default)")
 
 
 class ErrorApi(Exception):
@@ -67,3 +67,13 @@ class ApiCompras:
 
     def descargar_pdf(self, pdf_path: str) -> bytes:
         return self._pedir("GET", f"/storage/v1/object/authenticated/facturas/{pdf_path}").content
+
+    def listar_proveedores(self) -> list[dict]:
+        return self._pedir("GET", "/rest/v1/proveedores", params={"select": "*", "order": "razon_social"}).json()
+
+    def actualizar_proveedor(self, proveedor_id: str, cambios: dict) -> dict:
+        r = self._pedir("PATCH", "/rest/v1/proveedores", params={"id": f"eq.{proveedor_id}"}, json=cambios,
+                        headers={"Prefer": "return=representation"})
+        if not r.json():
+            raise ErrorApi("El proveedor no existe o no tenés permiso para modificarlo.")
+        return r.json()[0]

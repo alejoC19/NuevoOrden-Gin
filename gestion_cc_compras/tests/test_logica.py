@@ -71,6 +71,13 @@ def test_hash_distinto_no_guarda_y_no_frena_las_demas(tmp_path):
     assert [p[0] for p in api.parches] == ["id2"]
 
 
+def test_sincronizar_completa_clasificacion_desde_defaults(tmp_path):
+    f = factura(1, b"%PDF-x"); f["proveedores"].update(concepto_default="Limpieza", centro_costo_default="PLAYA")
+    api = ApiFalsa([f], {"p/1.pdf": b"%PDF-x"})
+    sincronizar(api, tmp_path)
+    assert api.parches[0][1]["concepto"] == "Limpieza" and api.parches[0][1]["centro_costo"] == "PLAYA"
+
+
 def test_no_cambia_estado_si_no_es_subida(tmp_path):
     api = ApiFalsa([factura(1, b"%PDF-a", estado="observada")], {"p/1.pdf": b"%PDF-a"})
     sincronizar(api, tmp_path)

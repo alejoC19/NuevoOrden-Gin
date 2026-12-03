@@ -7,6 +7,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from .semanas import ReglaSemanas
+
 RAIZ = Path(__file__).resolve().parent.parent
 
 
@@ -17,6 +19,7 @@ class Config:
     email: str
     ruta_base_pdfs: Path
     password: str | None = None
+    regla: ReglaSemanas = ReglaSemanas()
 
 
 def cargar_config(ruta: Path | None = None) -> Config:
@@ -29,4 +32,5 @@ def cargar_config(ruta: Path | None = None) -> Config:
     for k in ("supabase_url", "supabase_anon_key", "email", "ruta_base_pdfs"):
         if not d.get(k):
             raise ValueError(f"Falta '{k}' en {ruta.name}.")
-    return Config(d["supabase_url"].rstrip("/"), d["supabase_anon_key"], d["email"], Path(d["ruta_base_pdfs"]), d.get("password"))
+    return Config(d["supabase_url"].rstrip("/"), d["supabase_anon_key"], d["email"], Path(d["ruta_base_pdfs"]), d.get("password"),
+                  ReglaSemanas(**d.get("regla_semanas", {})))

@@ -20,6 +20,10 @@ describe("leerProveedoresCsv", () => {
     expect(r.errores).toEqual([]);
     expect(r.validas[0]).toMatchObject({ cuit: "30708039442", razon_social: 'Pérez; Hnos "SA"', email: "ventas@perez.com", concepto_default: "Limpieza", centro_costo_default: null });
   });
+  it("lee días de pago y rechaza valores inválidos", () => {
+    expect(leerProveedoresCsv("cuit;nombre;mail;días de pago\n30687104133;B;a@b.com;30\n").validas[0].dias_pago).toBe(30);
+    expect(leerProveedoresCsv("cuit;nombre;mail;días de pago\n30687104133;B;a@b.com;treinta\n").errores[0].motivo).toMatch(/Días de pago/);
+  });
   it("lee CSV con comas", () => {
     expect(leerProveedoresCsv("cuit,nombre,mail\n30687104133,Borders SA,a@b.com\n").validas).toHaveLength(1);
   });

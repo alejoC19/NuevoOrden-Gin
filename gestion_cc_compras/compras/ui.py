@@ -14,11 +14,12 @@ import customtkinter as ctk
 
 from .api import ApiCompras, ErrorApi
 from .config import cargar_config
+from .clasificacion import cambios_de_aprobacion, clasificacion_efectiva
 from .flujo import REQUIERE_MOTIVO, cambios_de_estado
 from .sync import sincronizar
 
 COLUMNAS = [("proveedor", "Proveedor", 190), ("empresa", "Empresa", 130), ("cbte", "Comprobante", 130), ("fecha", "Emisión", 85),
-            ("total", "Total", 100), ("estado", "Estado", 85), ("semana", "Semana", 80), ("concepto", "Concepto", 120),
+            ("total", "Total", 100), ("estado", "Estado", 85), ("semana", "Semana pago/carga", 110), ("concepto", "Concepto", 120),
             ("cc", "Centro de costo", 120), ("local", "En disco", 60)]
 COLORES = {"subida": "#6b7280", "validada": "#2563eb", "observada": "#d97706", "rechazada": "#dc2626",
            "aprobada": "#059669", "programada": "#0d9488", "pagada": "#065f46"}
@@ -30,9 +31,9 @@ def _plata(n) -> str:
 
 
 class BandejaCompras(ctk.CTkFrame):
-    def __init__(self, parent, api: ApiCompras, ruta_base):
+    def __init__(self, parent, api: ApiCompras, ruta_base, regla):
         super().__init__(parent)
-        self.api, self.ruta_base = api, ruta_base
+        self.api, self.ruta_base, self.regla = api, ruta_base, regla
         self.facturas: dict[str, dict] = {}
         self.cola: queue.Queue = queue.Queue()
         self._armar()
@@ -60,6 +61,8 @@ class BandejaCompras(ctk.CTkFrame):
         ctk.CTkButton(acc, text="Aprobar", width=90, fg_color="#059669", command=lambda: self.cambiar("aprobada")).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Observar…", width=90, fg_color="#d97706", command=lambda: self.cambiar("observada")).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Rechazar…", width=90, fg_color="#dc2626", command=lambda: self.cambiar("rechazada")).pack(side="left", padx=4)
+        ctk.CTkButton(acc, text="Clasificar…", width=100, command=self.clasificar).pack(side="left", padx=4)
+        ctk.CTkButton(acc, text="Proveedores…", width=110, command=self.mapeo_proveedores).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Abrir PDF", width=90, command=self.abrir_pdf).pack(side="left", padx=4)
         ctk.CTkButton(acc, text="Actualizar", width=90, command=self.recargar).pack(side="left", padx=4)
 
@@ -100,11 +103,11 @@ class BandejaCompras(ctk.CTkFrame):
             if est != TODOS and f["estado"] != est: continue
             if sem and sem not in ((f.get("semana_carga") or "") + " " + (f.get("semana_pago") or "")): continue
             if prov and prov not in (p["razon_social"].lower() + " " + p["cuit"]): continue
-            concepto = f.get("concepto") or p.get("concepto_default") or "⚠ completar"
-            cc = f.get("centro_costo") or p.get("centro_costo_default") or "⚠ completar"
+            c, k = clasificacion_efectiva(f)
+            concepto, cc = c or "⚠ completar", k or "⚠ completar"
             self.tabla.insert("", "end", iid=f["id"], tags=(f["estado"],), values=(
                 p["razon_social"], f["empresas"]["nombre"], f"{f['tipo_cbte']} {f['punto_venta']:04d}-{f['numero']:08d}",
-                f["fecha_emision"], _plata(f["total"]), f["estado"], f.get("semana_carga") or "", concepto, cc,
+                f["fecha_emision"], _plata(f["total"]), f["estado"], f.get("semana_pago") or f.get("semana_carga") or "", concepto, cc,
                 "✔" if f["descargada_local"] else ""))
             n += 1
         self.estado_txt.configure(text=f"{n} facturas mostradas de {len(self.facturas)}")
@@ -126,12 +129,67 @@ class BandejaCompras(ctk.CTkFrame):
         fallas = []
         for f in sel:
             try:
-                self.api.actualizar_factura(f["id"], cambios_de_estado(f["estado"], nuevo, motivo))
+                cambios = cambios_de_aprobacion(f, self.regla) if nuevo == "aprobada" else cambios_de_estado(f["estado"], nuevo, motivo)
+                self.api.actualizar_factura(f["id"], cambios)
             except (ValueError, ErrorApi) as e:
                 fallas.append(f"{f['tipo_cbte']} {f['punto_venta']:04d}-{f['numero']:08d}: {e}")
         if fallas:
             messagebox.showwarning("Compras", "No se pudieron cambiar:\n\n" + "\n".join(fallas[:15]))
         self.recargar()
+
+    def clasificar(self):
+        sel = self._seleccion()
+        if not sel:
+            return messagebox.showinfo("Compras", "Seleccioná una o más facturas.")
+        c0, k0 = clasificacion_efectiva(sel[0])
+        concepto = simpledialog.askstring("Clasificar", "Concepto:", initialvalue=c0 or "", parent=self)
+        if concepto is None: return
+        cc = simpledialog.askstring("Clasificar", "Centro de costo:", initialvalue=k0 or "", parent=self)
+        if cc is None: return
+        proveedores = {f["proveedor_id"] for f in sel}
+        guardar = len(proveedores) == 1 and messagebox.askyesno("Clasificar", "¿Guardar como default de este proveedor para las próximas facturas?")
+        try:
+            for f in sel:
+                self.api.actualizar_factura(f["id"], {"concepto": concepto.strip() or None, "centro_costo": cc.strip() or None})
+            if guardar:
+                self.api.actualizar_proveedor(sel[0]["proveedor_id"], {"concepto_default": concepto.strip() or None, "centro_costo_default": cc.strip() or None})
+        except ErrorApi as e:
+            messagebox.showerror("Compras", str(e))
+        self.recargar()
+
+    def mapeo_proveedores(self):
+        """Tabla proveedor → concepto / centro de costo / días de pago (doble clic para editar)."""
+        try:
+            provs = {p["id"]: p for p in self.api.listar_proveedores()}
+        except ErrorApi as e:
+            return messagebox.showerror("Compras", str(e))
+        ventana = ctk.CTkToplevel(self); ventana.title("Proveedores · mapeo"); ventana.geometry("900x480")
+        cols = ("razon", "cuit", "concepto", "cc", "dias")
+        t = ttk.Treeview(ventana, columns=cols, show="headings")
+        for c, tit, w in zip(cols, ("Proveedor", "CUIT", "Concepto", "Centro de costo", "Días de pago"), (260, 110, 180, 180, 90)):
+            t.heading(c, text=tit); t.column(c, width=w)
+        t.pack(fill="both", expand=True, padx=8, pady=8)
+        def llenar():
+            t.delete(*t.get_children())
+            for p in provs.values():
+                t.insert("", "end", iid=p["id"], values=(p["razon_social"], p["cuit"], p.get("concepto_default") or "⚠", p.get("centro_costo_default") or "⚠", p.get("dias_pago") or 0))
+        def editar(_):
+            if not t.selection(): return
+            p = provs[t.selection()[0]]
+            c = simpledialog.askstring("Proveedor", f"Concepto de {p['razon_social']}:", initialvalue=p.get("concepto_default") or "", parent=ventana)
+            if c is None: return
+            k = simpledialog.askstring("Proveedor", "Centro de costo:", initialvalue=p.get("centro_costo_default") or "", parent=ventana)
+            if k is None: return
+            d = simpledialog.askinteger("Proveedor", "Días de pago (0 = misma semana):", initialvalue=p.get("dias_pago") or 0, minvalue=0, maxvalue=365, parent=ventana)
+            if d is None: return
+            try:
+                provs[p["id"]] = self.api.actualizar_proveedor(p["id"], {"concepto_default": c.strip() or None, "centro_costo_default": k.strip() or None, "dias_pago": d})
+            except ErrorApi as e:
+                return messagebox.showerror("Compras", str(e))
+            llenar()
+        t.bind("<Double-1>", editar); llenar()
+        ventana.after(200, ventana.focus)
+        ventana.protocol("WM_DELETE_WINDOW", lambda: (ventana.destroy(), self.recargar()))
 
     def abrir_pdf(self):
         sel = self._seleccion()
@@ -146,7 +204,7 @@ class BandejaCompras(ctk.CTkFrame):
         self.btn_sync.configure(state="disabled", text="Sincronizando…")
         def trabajo():
             try:
-                r = sincronizar(self.api, self.ruta_base, lambda m: self.cola.put(("msg", m)))
+                r = sincronizar(self.api, self.ruta_base, self.regla, lambda m: self.cola.put(("msg", m)))
                 self.cola.put(("fin", r))
             except Exception as e:
                 self.cola.put(("error", str(e)))
@@ -179,6 +237,6 @@ def crear_modulo_compras(parent, config=None) -> BandejaCompras:
     if not password:
         raise SystemExit("Sin contraseña no se puede ingresar.")
     api.login(cfg.email, password)
-    frame = BandejaCompras(parent, api, cfg.ruta_base_pdfs)
+    frame = BandejaCompras(parent, api, cfg.ruta_base_pdfs, cfg.regla)
     frame.pack(fill="both", expand=True)
     return frame

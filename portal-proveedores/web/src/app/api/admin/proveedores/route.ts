@@ -18,9 +18,9 @@ export async function POST(req: Request) {
   if (!validas.length) return NextResponse.json({ importados: 0, invitados: 0, errores, fallas: [] });
 
   // upsert por CUIT: no pisa concepto/CC ya cargados si el CSV viene vacío
-  const { data: existentes } = await supabase.from("proveedores").select("cuit, concepto_default, centro_costo_default").in("cuit", validas.map((v) => v.cuit));
+  const { data: existentes } = await supabase.from("proveedores").select("cuit, concepto_default, centro_costo_default, dias_pago").in("cuit", validas.map((v) => v.cuit));
   const prev = new Map((existentes ?? []).map((p) => [p.cuit, p]));
-  const filas = validas.map((v) => ({ ...v,
+  const filas = validas.map((v) => ({ ...v, dias_pago: v.dias_pago ?? prev.get(v.cuit)?.dias_pago ?? 0,
     concepto_default: v.concepto_default ?? prev.get(v.cuit)?.concepto_default ?? null,
     centro_costo_default: v.centro_costo_default ?? prev.get(v.cuit)?.centro_costo_default ?? null }));
   const { data: guardados, error } = await supabase.from("proveedores").upsert(filas, { onConflict: "cuit" }).select("id, cuit, email");

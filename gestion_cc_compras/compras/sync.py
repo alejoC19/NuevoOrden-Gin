@@ -1,10 +1,11 @@
 """Sincronización: trae las facturas nuevas y guarda los PDF en el disco de la empresa."""
 import hashlib
 from dataclasses import dataclass, field
-from datetime import datetime
 from pathlib import Path
 
-from .rutas import ruta_pdf, semana_iso
+from .clasificacion import clasificacion_efectiva
+from .rutas import ruta_pdf
+from .semanas import ReglaSemanas, semana_carga
 
 
 @dataclass
@@ -13,12 +14,7 @@ class ResultadoSync:
     errores: list[str] = field(default_factory=list)
 
 
-def _semana_provisoria(f: dict) -> str:
-    # PROVISORIO: hasta la etapa 5 (regla de semanas configurable) se usa la semana ISO de la subida.
-    return f.get("semana_carga") or semana_iso(datetime.fromisoformat(f["fecha_subida"].replace("Z", "+00:00")).date())
-
-
-def sincronizar(api, base: Path, progreso=lambda msg: None) -> ResultadoSync:
+def sincronizar(api, base: Path, regla: ReglaSemanas = ReglaSemanas(), progreso=lambda msg: None) -> ResultadoSync:
     res = ResultadoSync()
     pendientes = api.listar_facturas({"descargada_local": "eq.false", "estado": "neq.rechazada"})
     for f in reversed(pendientes):  # las más viejas primero
@@ -27,12 +23,15 @@ def sincronizar(api, base: Path, progreso=lambda msg: None) -> ResultadoSync:
             contenido = api.descargar_pdf(f["pdf_path"])
             if hashlib.sha256(contenido).hexdigest() != f["hash_pdf"]:
                 raise ValueError("el PDF descargado no coincide con el hash registrado")
-            semana = _semana_provisoria(f)
+            semana = f.get("semana_carga") or semana_carga(f, regla)
             destino = ruta_pdf(base, f["empresas"]["nombre"], semana, f["proveedores"]["cuit"], f["tipo_cbte"], f["punto_venta"], f["numero"])
             destino = _destino_libre(destino, contenido)
             destino.parent.mkdir(parents=True, exist_ok=True)
             destino.write_bytes(contenido)
             cambios = {"descargada_local": True, "ruta_local": str(destino), "semana_carga": semana}
+            concepto, cc = clasificacion_efectiva(f)  # se completan solos desde los defaults del proveedor
+            if concepto and not f.get("concepto"): cambios["concepto"] = concepto
+            if cc and not f.get("centro_costo"): cambios["centro_costo"] = cc
             if f["estado"] == "subida":
                 cambios["estado"] = "validada"  # descargada y con hash verificado
             api.actualizar_factura(f["id"], cambios)

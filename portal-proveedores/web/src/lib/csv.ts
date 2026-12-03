@@ -4,7 +4,7 @@ import { cuitValido, soloDigitos } from "./cuit";
 
 export interface FilaProveedor {
   cuit: string; razon_social: string; email: string;
-  condicion_iva: string | null; concepto_default: string | null; centro_costo_default: string | null;
+  condicion_iva: string | null; dias_pago: number | null; concepto_default: string | null; centro_costo_default: string | null;
 }
 export interface ResultadoCsv { validas: FilaProveedor[]; errores: { linea: number; motivo: string }[] }
 
@@ -13,6 +13,7 @@ const ALIAS: Record<keyof FilaProveedor, string[]> = {
   razon_social: ["razon_social", "razon social", "razón social", "nombre", "proveedor", "denominacion", "denominación"],
   email: ["email", "e-mail", "mail", "correo", "correo electronico", "correo electrónico"],
   condicion_iva: ["condicion_iva", "condicion iva", "condición iva", "cond. iva", "iva"],
+  dias_pago: ["dias_pago", "dias de pago", "días de pago", "condicion de pago", "condición de pago", "plazo"],
   concepto_default: ["concepto_default", "concepto", "concepto default"],
   centro_costo_default: ["centro_costo_default", "centro de costo", "centro_costo", "cc", "centro costo"],
 };
@@ -65,10 +66,12 @@ export function leerProveedoresCsv(texto: string): ResultadoCsv {
     if (vistos.has(cuit)) return res.errores.push({ linea, motivo: `CUIT repetido en el archivo: ${cuit}.` });
     if (!get("razon_social")) return res.errores.push({ linea, motivo: "Falta la razón social." });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.errores.push({ linea, motivo: `Email inválido: "${get("email")}".` });
+    const dias = get("dias_pago");
+    if (dias && !/^\d{1,3}$/.test(dias)) return res.errores.push({ linea, motivo: `Días de pago inválidos: "${dias}".` });
     vistos.add(cuit);
     res.validas.push({
       cuit, razon_social: get("razon_social"), email,
-      condicion_iva: get("condicion_iva") || null, concepto_default: get("concepto_default") || null, centro_costo_default: get("centro_costo_default") || null,
+      condicion_iva: get("condicion_iva") || null, dias_pago: dias ? Number(dias) : null, concepto_default: get("concepto_default") || null, centro_costo_default: get("centro_costo_default") || null,
     });
   });
   return res;
