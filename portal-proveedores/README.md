@@ -57,6 +57,8 @@ Los E2E usan usuarios de prueba reales (`prov1@example.com`, `prov2@example.com`
 3. En Supabase → Authentication → URL Configuration: *Site URL* y *Redirect URLs* = la URL del portal. Plantillas de mail y SMTP propio: `web/docs/invitaciones.md`.
 4. Activar *Leaked password protection* (Authentication → Providers → Email).
 
+Proyecto creado en Vercel: `portal-proveedores` (equipo del repo). Cada push a una rama genera un preview; la rama de producción se define en Settings → Git cuando el código llegue a `main`.
+
 ## Seguridad
 - Bucket `facturas` **privado**, solo PDF ≤ 5 MB, y cada proveedor accede solo a su carpeta.
 - RLS en todas las tablas; un proveedor no ve ni crea datos de otro (probado en E2E y pgTAP).
