@@ -57,6 +57,9 @@ describe("prepararExport y planilla", () => {
     const filas = XLSX.utils.sheet_to_json<unknown[]>(hoja, { header: 1 });
     expect(filas[0]).toEqual((LAYOUT.columnas as [string, string][]).map(([t]) => t));
     expect(filas[1][3]).toBe("00106"); expect(filas[1][7]).toBe(704);
+    // Las celdas sin dato no existen (igual que en el modelo de Bejerman): P.Gcias (col. 25) y Cod. Caja (col. 29)
+    for (const c of [24, 28]) expect(hoja[XLSX.utils.encode_cell({ r: 1, c })]).toBeUndefined();
+    expect(hoja[XLSX.utils.encode_cell({ r: 1, c: 20 })].v).toBe("2408"); // P.IVA con dato sí está
   });
 });
 
