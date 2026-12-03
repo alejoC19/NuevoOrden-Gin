@@ -10,7 +10,7 @@ describe("extraerDatosDeTexto", () => {
   it("lee una liquidación de servicios públicos (AySA)", () => {
     const t = `CUIT N° 30-70956507-5 LSP - LIQUIDACIÓN DE SERVICIOS PÚBLICOS A17 N° 0106A12511530 Fecha de emisión: 21/11/2026 | Frecuencia: MENSUAL
       C.E.S.P: 37455006589266| Fecha Vto: 21/11/2026  Total a debitar el 21/12/2026 $ 298.340,59`;
-    expect(extraerDatosDeTexto(t)).toEqual({ cuits: ["30709565075"], tipo: "LSP", letra: "A", puntoVenta: 106, numero: 12511530, fechaEmision: "2026-11-21", cae: "37455006589266", total: 298340.59 });
+    expect(extraerDatosDeTexto(t)).toEqual({ cuits: ["30709565075"], tipo: "A", puntoVenta: 106, numero: 12511530, fechaEmision: "2026-11-21", cae: "37455006589266", total: 298340.59 });
   });
   it("devuelve vacío si no reconoce nada", () => expect(extraerDatosDeTexto("hola")).toEqual({ cuits: [] }));
 });

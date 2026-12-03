@@ -5,7 +5,7 @@ import { validarFactura, validarCae } from "@/lib/validaciones";
 import type { TipoCbte } from "@/lib/qr";
 
 const MAX = 5 * 1024 * 1024;
-const TIPOS = ["A", "B", "C", "M", "NC", "ND", "LSP"];
+const TIPOS = ["A", "B", "C", "M", "NC", "ND"];
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/\./g, "").replace(",", ".") || NaN);
 const numDirecto = (v: FormDataEntryValue | null) => { const s = String(v ?? "").trim(); return s === "" ? 0 : Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); };
 const bad = (errores: string[], status = 400) => NextResponse.json({ errores }, { status });
