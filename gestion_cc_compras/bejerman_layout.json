@@ -9,7 +9,7 @@
     ["Otros", "otros_cod"], ["Importe", "otros_imp"], ["Cod. Caja", "cod_caja"]
   ],
   "valores_fijos": { "condicion_pago": 100, "moneda": 1, "tipo_item": "C", "no_gravado_codigo": "NOGR" },
-  "comprobantes": { "A": "FC", "B": "FC", "C": "FC", "M": "FC", "NC": "NC", "ND": "ND" },
+  "comprobantes": { "A": "FC", "B": "FC", "C": "FC", "M": "FC", "NC": "NC", "ND": "ND", "LSP": "FC" },
   "percepciones": {
     "IVA":       { "codigo": "2408", "columna": "p_iva" },
     "IIBB_CABA": { "codigo": "DN38", "columna": "p_iibb" },

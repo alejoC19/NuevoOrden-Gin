@@ -8,7 +8,7 @@ from decimal import Decimal
 from .csvutil import parsear_csv
 
 # Código de comprobante de ARCA → tipo del portal (las NC/ND pierden la letra, igual que el portal)
-TIPOS_ARCA = {1: "A", 2: "ND", 3: "NC", 6: "B", 7: "ND", 8: "NC", 11: "C", 12: "ND", 13: "NC", 51: "M", 52: "ND", 53: "NC"}
+TIPOS_ARCA = {1: "A", 2: "ND", 3: "NC", 6: "B", 7: "ND", 8: "NC", 11: "C", 12: "ND", 13: "NC", 51: "M", 52: "ND", 53: "NC", 17: "LSP", 18: "LSP"}
 
 
 @dataclass
