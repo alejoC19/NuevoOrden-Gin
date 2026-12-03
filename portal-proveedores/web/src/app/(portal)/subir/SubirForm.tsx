@@ -15,6 +15,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
   const [d, setD] = useState(vacio);
   const [cuits, setCuits] = useState<{ emisor: string | null; receptor: string | null }>({ emisor: null, receptor: null });
   const [letra, setLetra] = useState("A");
+  const [percDetalle, setPercDetalle] = useState<{ tipo: string; importe: number }[] | null>(null); // leído del texto del PDF (ej. AySA)
   const [origen, setOrigen] = useState<"qr" | "texto" | "manual" | null>(null);
   const [leyendo, setLeyendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -22,7 +23,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
   const set = (k: keyof typeof vacio) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setD({ ...d, [k]: e.target.value });
 
   async function elegirArchivo(file: File | null) {
-    setErrores([]); setLetra("A"); setPdf(null); setOrigen(null); setD(vacio); setCuits({ emisor: null, receptor: null });
+    setErrores([]); setLetra("A"); setPercDetalle(null); setPdf(null); setOrigen(null); setD(vacio); setCuits({ emisor: null, receptor: null });
     if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return setErrores(["Solo se aceptan archivos PDF."]);
     if (file.size > MAX) return setErrores(["El PDF supera el máximo de 5 MB."]);
@@ -40,6 +41,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
           const emisor = t.cuits.find((c) => c !== emp?.cuit) ?? null;
           setCuits({ emisor, receptor: emp?.cuit && t.cuits.includes(emp.cuit) ? emp.cuit : null });
           setD({ ...vacio, tipo_cbte: t.tipo ?? "A", punto_venta: t.puntoVenta ? String(t.puntoVenta) : "", numero: t.numero ? String(t.numero) : "", fecha_emision: t.fechaEmision ?? "", neto: t.neto ? String(t.neto) : "", iva: t.iva ? String(t.iva) : "", percepciones: String(t.percepciones ?? 0), otros_tributos: String(t.otrosTributos ?? 0), total: t.total ? String(t.total) : "", cae: t.cae ?? "" });
+          setPercDetalle(t.percepcionesDetalle ?? null);
           setOrigen("texto");
         } else setOrigen("manual");
       }
@@ -54,6 +56,7 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
     fd.set("pdf", pdf); fd.set("empresa_id", empresaId);
     Object.entries(d).forEach(([k, v]) => fd.set(k, v));
     fd.set("letra", letra); fd.set("cuit_emisor", cuits.emisor ?? ""); fd.set("cuit_receptor", cuits.receptor ?? ""); fd.set("origen", origen ?? "manual");
+    if (percDetalle) fd.set("percepciones_detalle", JSON.stringify(percDetalle));
     const res = await fetch("/api/facturas", { method: "POST", body: fd });
     const body = await res.json().catch(() => ({}));
     setEnviando(false);

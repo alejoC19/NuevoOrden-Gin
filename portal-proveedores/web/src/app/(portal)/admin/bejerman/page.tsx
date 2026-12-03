@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         id: x.id, proveedor_id: x.proveedor_id, proveedor: x.proveedores.razon_social,
         comprobante: `${x.tipo_cbte} ${String(x.punto_venta).padStart(4, "0")}-${String(x.numero).padStart(8, "0")}`,
         neto: Number(x.neto), iva: Number(x.iva), percepciones: Number(x.percepciones), otros: Number(x.otros_tributos), total: Number(x.total),
-        concepto: x.concepto, detalle: x.detalle_impositivo, codigo, error, yaExportada: !!x.exportada_bejerman,
+        concepto: x.concepto, detalle: x.detalle_impositivo, percProveedor: (x as unknown as { percepciones_proveedor: Item["percProveedor"] }).percepciones_proveedor, codigo, error, yaExportada: !!x.exportada_bejerman,
       };
     });
   }

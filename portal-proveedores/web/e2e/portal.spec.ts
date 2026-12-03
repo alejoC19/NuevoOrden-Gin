@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { CUIT_TAURUSMANIA, PASSWORD, USUARIOS, alerta, crearPdfConQr, login, numeroNuevo, subirFactura } from "./helpers";
+import { CUIT_TAURUSMANIA, PASSWORD, USUARIOS, alerta, crearPdfConQr, crearPdfLiquidacion, login, numeroNuevo, subirFactura } from "./helpers";
 
 const ID = (n: number) => `0003-${String(n).padStart(8, "0")}`;
 
@@ -40,6 +40,26 @@ test.describe("Subir factura", () => {
     const fila = page.getByRole("row").filter({ hasText: ID(numero) });
     await expect(fila).toContainText("Taurusmania");
     await expect(fila.getByTestId("estado")).toHaveText("subida");
+  });
+
+  test("una liquidación sin QR se lee por texto y guarda las percepciones por tipo", async ({ page }) => {
+    const numero = numeroNuevo();
+    await login(page, USUARIOS.prov1.email);
+    await page.goto("/subir");
+    await page.getByLabel("Empresa a la que facturás").selectOption({ label: "Taurusmania S.A." });
+    await page.getByLabel(/Factura en PDF/).setInputFiles({ name: "liquidacion.pdf", mimeType: "application/pdf", buffer: await crearPdfLiquidacion({ cuitEmisor: USUARIOS.prov1.cuit, numero }) });
+    await expect(page.getByText("completamos con el texto del PDF")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByLabel("Neto", { exact: true })).toHaveValue("1000");
+    await expect(page.getByLabel("IVA", { exact: true })).toHaveValue("270");
+    await expect(page.getByLabel("Percepciones")).toHaveValue("60");
+    await expect(page.getByLabel("Total", { exact: true })).toHaveValue("1340");
+    await page.getByRole("button", { name: "Confirmar y enviar" }).click();
+    await expect(page.getByRole("row").filter({ hasText: ID(numero) })).toBeVisible();
+
+    const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+    await c.auth.signInWithPassword({ email: USUARIOS.prov1.email, password: PASSWORD });
+    const { data } = await c.from("facturas").select("percepciones_proveedor").eq("numero", numero).single();
+    expect(data?.percepciones_proveedor).toEqual([{ tipo: "IVA", importe: 30 }, { tipo: "IIBB_CABA", importe: 30 }]);
   });
 
   test("una factura duplicada se rechaza (mismo número y mismo PDF)", async ({ page }) => {

@@ -13,6 +13,8 @@ export interface DatosTexto {
   iva?: number;
   percepciones?: number;
   otrosTributos?: number;
+  /** Percepciones por tipo (IVA, IIBB_CABA, GANANCIAS), para precargar el desglose de Bejerman. */
+  percepcionesDetalle?: { tipo: "IVA" | "IIBB_CABA" | "GANANCIAS"; importe: number }[];
 }
 
 const numAr = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
@@ -44,6 +46,12 @@ export function extraerDatosDeTexto(texto: string): DatosTexto {
     out.neto = numAr(ivaBase[1]);
     out.iva = numAr(ivaBase[2]);
     const suma = (re: RegExp) => Math.round([...t.matchAll(re)].reduce((a, m) => a + numAr(m[1]), 0) * 100) / 100;
+    const detalle: NonNullable<DatosTexto["percepcionesDetalle"]> = [];
+    for (const [tipo, nombre] of [["IVA", "IVA"], ["IIBB_CABA", "IIBB(?: CABA)?"], ["GANANCIAS", "Gananc[a-z]*"]] as const) {
+      const m = t.match(new RegExp(`Perc\\.\\s*${nombre}\\s+[\\d.]+%\\s*[\\d.]+,\\d{2}\\s+([\\d.]+,\\d{2})`, "i"));
+      if (m) detalle.push({ tipo, importe: numAr(m[1]) });
+    }
+    if (detalle.length) out.percepcionesDetalle = detalle;
     out.percepciones = suma(/Perc\.[^%\d]*[\d.]+%\s*[\d.]+,\d{2}\s+([\d.]+,\d{2})/gi);
     out.otrosTributos = suma(/Financiamiento[^%\d]*[\d.]+%\s*[\d.]+,\d{2}\s+([\d.]+,\d{2})/gi);
   }

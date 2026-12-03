@@ -58,6 +58,14 @@ export async function POST(req: Request) {
   const { error: errUp } = await supabase.storage.from("facturas").upload(ruta, bytes, { contentType: "application/pdf" });
   if (errUp) return bad(["No se pudo guardar el PDF. Probá de nuevo."], 500);
 
+  // Percepciones por tipo leídas del PDF (sugerencia para Compras): solo si son válidas y suman lo declarado
+  let percProveedor: { tipo: string; importe: number }[] | null = null;
+  try {
+    const raw = JSON.parse(String(fd.get("percepciones_detalle") || "null"));
+    if (Array.isArray(raw) && raw.length <= 3 && raw.every((p) => ["IVA", "IIBB_CABA", "GANANCIAS"].includes(p?.tipo) && Number.isFinite(p?.importe) && p.importe >= 0)
+        && Math.abs(raw.reduce((a: number, p: { importe: number }) => a + p.importe, 0) - datos.percepciones) <= 1) percProveedor = raw;
+  } catch { /* sin detalle */ }
+
   const manual = String(fd.get("origen")) === "manual";
   const obs = [manual ? "[Carga manual: sin QR ni texto legible]" : "", String(fd.get("observaciones") || "")].filter(Boolean).join(" ") || null;
   const { error } = await supabase.from("facturas").insert({
@@ -65,7 +73,7 @@ export async function POST(req: Request) {
     fecha_emision: datos.fechaEmision, cae: String(fd.get("cae") || "") || null,
     neto: datos.neto, iva: datos.iva, percepciones: datos.percepciones, otros_tributos: datos.otrosTributos, total: datos.total,
     nro_orden_compra: String(fd.get("nro_orden_compra") || "") || null, observaciones_proveedor: obs,
-    pdf_path: ruta, hash_pdf: hash,
+    pdf_path: ruta, hash_pdf: hash, percepciones_proveedor: percProveedor,
   });
   if (error) {
     await supabase.storage.from("facturas").remove([ruta]);

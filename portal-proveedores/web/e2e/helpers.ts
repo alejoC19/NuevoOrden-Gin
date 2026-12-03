@@ -52,3 +52,26 @@ export async function subirFactura(page: Page, pdf: Buffer, nombre = "factura.pd
   await page.getByLabel("Neto", { exact: true }).fill("1000");
   await page.getByLabel("IVA", { exact: true }).fill("210");
 }
+
+/** PDF sin QR, con el texto de una liquidación de servicios públicos (estilo AySA): lo lee el portal por texto. */
+export async function crearPdfLiquidacion(o: { cuitEmisor: string; cuitReceptor?: string; numero: number }): Promise<Buffer> {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([595, 842]);
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const f = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+  const lineas = [
+    `CUIT N ${o.cuitEmisor.replace(/(\d{2})(\d{8})(\d)/, "$1-$2-$3")}`,
+    `LSP - LIQUIDACION DE SERVICIOS PUBLICOS A17 N 0003A${String(o.numero).padStart(8, "0")}`,
+    `Fecha de emision: ${f(new Date())}`,
+    `CUIT No. ${(o.cuitReceptor ?? CUIT_TAURUSMANIA).replace(/(\d{2})(\d{8})(\d)/, "$1-$2-$3")}`,
+    "Tasas e Impuestos Alicuota Monto Base",
+    "Financiamiento ERAS 1.000% 1.000,00 10,00",
+    "IVA Base 27.000% 1.000,00 270,00",
+    "Perc. IVA 3.000% 1.000,00 30,00",
+    "Perc. IIBB CABA 3.000% 1.000,00 30,00",
+    "Total Tasas e Impuestos $ 340,00",
+    `Total a debitar el 31/12/2027 $ 1.340,00`,
+  ];
+  lineas.forEach((l, i) => page.drawText(l, { x: 50, y: 790 - i * 18, size: 11, font }));
+  return Buffer.from(await pdf.save());
+}

@@ -6,7 +6,7 @@ import { LAYOUT, type DetalleImpositivo } from "@/lib/bejerman";
 export interface Item {
   id: string; proveedor_id: string; proveedor: string; comprobante: string;
   neto: number; iva: number; percepciones: number; otros: number; total: number;
-  concepto: string | null; detalle: DetalleImpositivo | null; codigo: string; error: string | null; yaExportada: boolean;
+  concepto: string | null; detalle: DetalleImpositivo | null; percProveedor: { tipo: string; importe: number }[] | null; codigo: string; error: string | null; yaExportada: boolean;
 }
 
 const TASAS = [27, 21, 10.5, 5, 2.5, 0];
@@ -34,7 +34,8 @@ export function Tarjeta({ it, empresaId, alCambiar }: { it: Item; empresaId: str
   const [lineas, setLineas] = useState<Linea[]>(lineasIniciales(it));
   const det = it.detalle;
   const [noGrav, setNoGrav] = useState(det?.no_gravado !== undefined ? aTexto(det.no_gravado) : aTexto(it.otros));
-  const perc = (tipo: string) => aTexto(det?.percepciones?.find((p) => p.tipo === tipo)?.importe);
+  // Percepciones: las del desglose guardado o, si no hay, las que el portal leyó del PDF
+  const perc = (tipo: string) => aTexto((det ? det.percepciones : it.percProveedor)?.find((p) => p.tipo === tipo)?.importe);
   const [pIva, setPIva] = useState(perc("IVA"));
   const [pIibb, setPIibb] = useState(perc("IIBB_CABA"));
   const [pGcias, setPGcias] = useState(perc("GANANCIAS"));
@@ -111,7 +112,7 @@ export function Tarjeta({ it, empresaId, alCambiar }: { it: Item; empresaId: str
         <div><label className="label">Percepción IIBB CABA</label><input className={campo} value={pIibb} onChange={(e) => setPIibb(e.target.value)} placeholder="0" /></div>
         <div><label className="label">Percepción Ganancias</label><input className={campo} value={pGcias} onChange={(e) => setPGcias(e.target.value)} placeholder="0" /></div>
       </div>
-      {it.percepciones > 0 && !det && <p className="mt-2 text-xs text-gray-600">El proveedor cargó {fmtMoneda(it.percepciones)} de percepciones en total: repartilas entre IVA, IIBB CABA y Ganancias.</p>}
+      {it.percepciones > 0 && !det && !it.percProveedor && <p className="mt-2 text-xs text-gray-600">El proveedor cargó {fmtMoneda(it.percepciones)} de percepciones en total: repartilas entre IVA, IIBB CABA y Ganancias.</p>}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <span className={`text-sm ${cierra ? "text-emerald-700" : "text-amber-700"}`}>
