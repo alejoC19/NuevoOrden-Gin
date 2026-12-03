@@ -24,5 +24,12 @@ export function extraerDatosDeTexto(texto: string): DatosTexto {
   if (cae) out.cae = cae[1];
   const tot = t.match(/Importe Total:?\s*\$?\s*([\d.]+,\d{2})/i);
   if (tot) out.total = numAr(tot[1]);
+  // Liquidación de servicios públicos (ej. AySA): «LSP … A17 N° 0106A12511530», «C.E.S.P: …», «Total a debitar $ …»
+  const lsp = t.match(/LSP\b.{0,80}?\bN[°ºo.]*\s*(\d{4})[A-Z](\d{8})\b/i);
+  if (lsp) { out.puntoVenta ??= Number(lsp[1]); out.numero ??= Number(lsp[2]); }
+  const cesp = t.match(/C\.?E\.?S\.?P\.?:?\s*(\d{14})/i);
+  if (cesp) out.cae ??= cesp[1];
+  const deb = t.match(/Total a debitar(?: el \d{2}\/\d{2}\/\d{4})?\s*\$?\s*([\d.]+,\d{2})/i);
+  if (deb) out.total ??= numAr(deb[1]);
   return out;
 }
