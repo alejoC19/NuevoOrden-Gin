@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { PERIODICIDADES } from "@/lib/pagos-habituales";
 
-type Cuerpo = { empresa_id?: string; monto_estimado?: number; dia_vencimiento?: number; periodicidad?: string; mes_base?: number | null; requiere_factura?: boolean; activo?: boolean; revisar?: boolean; moneda?: string; proveedor_id?: string | null };
+type Cuerpo = { empresa_id?: string; monto_estimado?: number; dia_vencimiento?: number; periodicidad?: string; mes_base?: number | null; requiere_factura?: boolean; activo?: boolean; revisar?: boolean; moneda?: string; proveedor_id?: string | null; vigente_hasta?: string | null };
 
 // PATCH: edita un pago habitual (empresa, monto, día, periodicidad, requiere factura, activo). RLS limita a admin/operador de la empresa.
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -24,6 +24,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   for (const k of ["requiere_factura", "activo", "revisar"] as const) if (typeof b[k] === "boolean") c[k] = b[k];
   if (b.moneda === "ARS" || b.moneda === "USD") c.moneda = b.moneda;
   if (b.proveedor_id !== undefined) c.proveedor_id = b.proveedor_id;
+  if (b.vigente_hasta !== undefined) {
+    if (b.vigente_hasta !== null && !/^\d{4}-(0[1-9]|1[0-2])$/.test(b.vigente_hasta)) return NextResponse.json({ error: "El mes de fin no es válido." }, { status: 400 });
+    c.vigente_hasta = b.vigente_hasta === null ? null : `${b.vigente_hasta}-01`;
+  }
   if (!Object.keys(c).length) return NextResponse.json({ error: "No hay cambios." }, { status: 400 });
   const { data, error } = await supabase.from("pagos_habituales").update(c).eq("id", id).select("id").maybeSingle();
   if (error) return NextResponse.json({ error: "No se pudo guardar." }, { status: 500 });

@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const ctx = await obtenerContexto(supabase, user);
   if (!contextoPuede(ctx, "ver")) redirect("/facturas");
   const { data: empresas } = await supabase.from("empresas").select("id, nombre").eq("activa", true).order("nombre");
-  let q = supabase.from("pagos_habituales").select("id, empresa_id, concepto, detalle, proveedor_nombre, centro_costo, monto_estimado, moneda, dia_vencimiento, periodicidad, mes_base, requiere_factura, activo, revisar, nota_revision, empresa_confirmada")
+  let q = supabase.from("pagos_habituales").select("id, empresa_id, concepto, detalle, proveedor_nombre, centro_costo, monto_estimado, moneda, dia_vencimiento, periodicidad, mes_base, requiere_factura, activo, revisar, nota_revision, empresa_confirmada, vigente_hasta")
     .order("concepto").order("centro_costo").limit(1000);
   if (f.empresa) q = q.eq("empresa_id", f.empresa);
   if (f.revisar === "1") q = q.or("revisar.eq.true,empresa_confirmada.eq.false");

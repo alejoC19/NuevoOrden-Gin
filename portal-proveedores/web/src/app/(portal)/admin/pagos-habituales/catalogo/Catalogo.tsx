@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MESES, PERIODICIDADES, parseMonto } from "@/lib/pagos-habituales";
 
-export interface Habitual { id: string; empresa_id: string; concepto: string; detalle: string | null; proveedor_nombre: string | null; centro_costo: string | null; monto_estimado: number; moneda: string; dia_vencimiento: number; periodicidad: string; mes_base: number | null; requiere_factura: boolean; activo: boolean; revisar: boolean; nota_revision: string | null; empresa_confirmada: boolean }
+export interface Habitual { id: string; empresa_id: string; concepto: string; detalle: string | null; proveedor_nombre: string | null; centro_costo: string | null; monto_estimado: number; moneda: string; dia_vencimiento: number; periodicidad: string; mes_base: number | null; requiere_factura: boolean; activo: boolean; revisar: boolean; nota_revision: string | null; empresa_confirmada: boolean; vigente_hasta: string | null }
 
 export default function Catalogo({ items, empresas, puedeEditar }: { items: Habitual[]; empresas: { id: string; nombre: string }[]; puedeEditar: boolean }) {
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function Catalogo({ items, empresas, puedeEditar }: { items: Habi
     <div className="card overflow-x-auto">
       {msg && <p role="alert" className="mb-2 text-sm text-red-600">{msg}</p>}
       <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase text-gray-500"><tr><th className="py-2">Concepto</th><th>Proveedor / sede</th><th>Empresa</th><th>Monto</th><th>Día</th><th>Periodicidad</th><th>Mes</th><th>Factura</th><th>Activo</th></tr></thead>
+        <thead className="text-xs uppercase text-gray-500"><tr><th className="py-2">Concepto</th><th>Proveedor / sede</th><th>Empresa</th><th>Monto</th><th>Día</th><th>Periodicidad</th><th>Mes</th><th>Hasta</th><th>Factura</th><th>Activo</th></tr></thead>
         <tbody>
           {filas.map((x) => (
             <tr key={x.id} className="border-t align-top">
@@ -32,11 +32,12 @@ export default function Catalogo({ items, empresas, puedeEditar }: { items: Habi
               <td><input className="input w-16" type="number" min={1} max={31} aria-label="Día de vencimiento" disabled={!puedeEditar} defaultValue={x.dia_vencimiento} onBlur={(e) => { const n = Number(e.target.value); if (n !== x.dia_vencimiento) guardar(x.id, { dia_vencimiento: n }); }} /></td>
               <td><select className="input w-32" aria-label="Periodicidad" disabled={!puedeEditar} value={x.periodicidad} onChange={(e) => guardar(x.id, { periodicidad: e.target.value, mes_base: e.target.value === "mensual" ? null : x.mes_base ?? 1 })}>{PERIODICIDADES.map((p) => <option key={p}>{p}</option>)}</select></td>
               <td>{x.periodicidad !== "mensual" && <select className="input w-32" aria-label="Mes de referencia" disabled={!puedeEditar} value={x.mes_base ?? 1} onChange={(e) => guardar(x.id, { periodicidad: x.periodicidad, mes_base: Number(e.target.value) })}>{MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>}</td>
+              <td><input className="input w-36" type="month" aria-label="Vigente hasta" title="Último mes en que se genera (planes con cuotas finitas). Vacío = sin fin." disabled={!puedeEditar} defaultValue={x.vigente_hasta?.slice(0, 7) ?? ""} onBlur={(e) => { const v = e.target.value || null; if (v !== (x.vigente_hasta?.slice(0, 7) ?? null)) guardar(x.id, { vigente_hasta: v }); }} /></td>
               <td><input type="checkbox" aria-label="Requiere factura" disabled={!puedeEditar} checked={x.requiere_factura} onChange={(e) => guardar(x.id, { requiere_factura: e.target.checked })} /></td>
               <td><input type="checkbox" aria-label="Activo" disabled={!puedeEditar} checked={x.activo} onChange={(e) => guardar(x.id, { activo: e.target.checked })} /></td>
             </tr>
           ))}
-          {!filas.length && <tr><td colSpan={9} className="py-6 text-center text-gray-500">No hay pagos habituales con ese filtro.</td></tr>}
+          {!filas.length && <tr><td colSpan={10} className="py-6 text-center text-gray-500">No hay pagos habituales con ese filtro.</td></tr>}
         </tbody>
       </table>
     </div>
