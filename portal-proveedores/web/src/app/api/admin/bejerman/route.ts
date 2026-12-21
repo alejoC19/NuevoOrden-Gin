@@ -3,12 +3,13 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { aplicarFormatoCuit, prepararExport, type FacturaBej, type FormatoCuit } from "@/lib/bejerman";
 import { escribirXls } from "@/lib/bejerman-xls";
 import { facturasParaExportar, mapaCodigos } from "@/lib/bejerman-datos";
+import { esBackoffice } from "@/lib/auth";
 
 // POST { empresa_id, incluir_ya, semana }: genera la planilla .xls de esa empresa y marca las facturas como exportadas.
 export async function POST(req: Request) {
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user?.app_metadata?.rol !== "admin") return NextResponse.json({ error: "No autorizado" }, { status: 403 });
+  if (!(await esBackoffice(supabase, user))) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   const b = (await req.json()) as { empresa_id: string; incluir_ya?: boolean; semana?: string; formato_cuit?: FormatoCuit };
   if (!b.empresa_id) return NextResponse.json({ error: "Elegí la empresa." }, { status: 400 });
 

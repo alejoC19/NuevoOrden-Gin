@@ -3,13 +3,14 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { filasFactura, ErrorExport, type FacturaBej } from "@/lib/bejerman";
 import { facturasParaExportar, mapaCodigos } from "@/lib/bejerman-datos";
 import ExportarBejerman, { type Item } from "./ExportarBejerman";
+import { esBackoffice } from "@/lib/auth";
 
 // Exportación a Bejerman: elegís la empresa, completás lo que falte y bajás la planilla. Solo admin.
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const f = await searchParams;
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user?.app_metadata?.rol !== "admin") redirect("/facturas");
+  if (!(await esBackoffice(supabase, user))) redirect("/facturas");
   const { data: empresas } = await supabase.from("empresas").select("id, nombre").order("nombre");
   const empresaId = f.empresa ?? "";
   let items: Item[] = [];

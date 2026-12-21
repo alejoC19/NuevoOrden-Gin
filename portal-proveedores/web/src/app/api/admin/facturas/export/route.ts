@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { esBackoffice } from "@/lib/auth";
 
 // Excel con las facturas (mismos filtros que la bandeja). Solo admin.
 export async function GET(req: Request) {
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user?.app_metadata?.rol !== "admin") return NextResponse.json({ error: "No autorizado" }, { status: 403 });
+  if (!(await esBackoffice(supabase, user))) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   const u = new URL(req.url).searchParams;
   let q = supabase.from("facturas")
     .select("tipo_cbte, letra, punto_venta, numero, fecha_emision, cae, neto, iva, percepciones, otros_tributos, total, estado, motivo_observacion, concepto, centro_costo, fecha_subida, empresas(nombre), proveedores(cuit, razon_social)")

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import Acciones from "./Acciones";
+import { esBackoffice } from "@/lib/auth";
 
 const ESTADOS = ["subida", "validada", "observada", "rechazada", "aprobada", "programada", "pagada"];
 const fmt = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(n);
@@ -12,7 +13,7 @@ export default async function Bandeja({ searchParams }: { searchParams: Promise<
   const f = await searchParams;
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user?.app_metadata?.rol !== "admin") redirect("/facturas");
+  if (!(await esBackoffice(supabase, user))) redirect("/facturas");
   const { data: empresas } = await supabase.from("empresas").select("id, nombre").order("nombre");
   let q = supabase.from("facturas")
     .select("id, tipo_cbte, punto_venta, numero, fecha_emision, neto, iva, percepciones, otros_tributos, total, estado, motivo_observacion, concepto, centro_costo, empresas(nombre), proveedores(cuit, razon_social)")

@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { cambioDeEstado } from "@/lib/flujo";
 import { type DetalleImpositivo } from "@/lib/bejerman";
+import { esBackoffice } from "@/lib/auth";
 
 // PATCH { estado?, motivo?, concepto?, centro_costo?, detalle? }: acciones de Compras sobre una factura.
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user?.app_metadata?.rol !== "admin") return NextResponse.json({ error: "No autorizado" }, { status: 403 });
+  if (!(await esBackoffice(supabase, user))) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   const b = (await req.json()) as { estado?: string; motivo?: string; concepto?: string; centro_costo?: string; detalle?: DetalleImpositivo };
   const { data: f } = await supabase.from("facturas").select("estado").eq("id", id).maybeSingle();
   if (!f) return NextResponse.json({ error: "No encontramos la factura." }, { status: 404 });

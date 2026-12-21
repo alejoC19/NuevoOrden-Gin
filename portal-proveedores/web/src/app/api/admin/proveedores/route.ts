@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { leerProveedoresCsv } from "@/lib/csv";
+import { esBackoffice } from "@/lib/auth";
 
 async function esAdmin() {
   const supabase = await crearClienteServidor();
   const { data: { user } } = await supabase.auth.getUser();
-  return user?.app_metadata?.rol === "admin" ? supabase : null;
+  return (await esBackoffice(supabase, user)) ? supabase : null;
 }
 
 // POST { csv, invitar }: importa/actualiza proveedores por CUIT y (opcional) manda las invitaciones.
