@@ -37,3 +37,6 @@ Factura: `subida | en_revision → validada/observada → aprobada → programad
 
 ## No hacer
 Rediseñar el portal, cambiar el stack, inventar tablas o campos sin avisar, usar Excel como fuente de verdad, matching automático sin confirmación, guardar datos reales (nombres, montos, sueldos) en este repo público.
+
+## Más documentación
+`docs/OPERACION.md`: roles, circuito, crons, cierre mensual, auditoría, variables y checklist de puesta en marcha.
