@@ -1,11 +1,7 @@
+import { COLOR_ESTADO as COLOR, ESTADOS, etiquetaEstado } from "@/lib/estados";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import Link from "next/link";
 
-const COLOR: Record<string, string> = {
-  subida: "bg-gray-500", validada: "bg-blue-600", observada: "bg-amber-600", rechazada: "bg-red-600",
-  aprobada: "bg-emerald-600", programada: "bg-teal-600", pagada: "bg-emerald-800",
-};
-const ESTADOS = ["subida", "validada", "observada", "rechazada", "aprobada", "programada", "pagada"];
 const fmt = (n: number, m: string) => new Intl.NumberFormat("es-AR", { style: "currency", currency: m === "ARS" ? "ARS" : m }).format(n);
 const fmtFecha = (d: string | null) => (d ? d.split("-").reverse().join("/") : "—");
 
@@ -28,6 +24,7 @@ export default async function MisFacturas({ searchParams }: { searchParams: Prom
         <h1 className="text-lg font-semibold">Mis facturas</h1>
         <Link href="/subir" className="btn">Subir factura</Link>
       </div>
+      {f.ok && <p role="status" className="mb-3 rounded-md bg-green-50 p-3 text-sm text-green-800">{f.ok === "revision" ? "Recibimos tu factura. Compras la va a revisar antes de aprobarla." : "Recibimos tu factura."}</p>}
       <form className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Filtros">
         <select name="empresa" defaultValue={f.empresa ?? ""} className="input"><option value="">Todas las empresas</option>{empresas?.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select>
         <select name="estado" defaultValue={f.estado ?? ""} className="input"><option value="">Todos los estados</option>{ESTADOS.map((s) => <option key={s} value={s}>{s}</option>)}</select>
@@ -47,8 +44,8 @@ export default async function MisFacturas({ searchParams }: { searchParams: Prom
                 <td>{fmtFecha(x.fecha_emision)}</td>
                 <td>{fmt(Number(x.total), x.moneda)}</td>
                 <td>
-                  <span className={`rounded-full px-2 py-0.5 text-xs text-white ${COLOR[x.estado]}`} data-testid="estado">{x.estado}</span>
-                  {x.estado === "observada" && x.motivo_observacion && <div className="mt-1 text-xs text-amber-700">Motivo: {x.motivo_observacion}</div>}
+                  <span className={`rounded-full px-2 py-0.5 text-xs text-white ${COLOR[x.estado]}`} data-testid="estado">{etiquetaEstado(x.estado)}</span>
+                  {["observada", "en_revision"].includes(x.estado) && x.motivo_observacion && <div className="mt-1 text-xs text-amber-700">Motivo: {x.motivo_observacion}</div>}
                 </td>
                 <td>{x.fecha_pago ? fmtFecha(x.fecha_pago) : x.semana_pago ? `Est. ${x.semana_pago}` : "—"}</td>
                 <td><a href={`/api/facturas/${x.id}/pdf`} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">Ver PDF</a></td>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { esBackoffice } from "@/lib/auth";
+import { aplicarFiltros } from "@/lib/filtros-facturas";
 
 // Excel con las facturas (mismos filtros que la bandeja). Solo admin.
 export async function GET(req: Request) {
@@ -12,9 +13,7 @@ export async function GET(req: Request) {
   let q = supabase.from("facturas")
     .select("tipo_cbte, letra, punto_venta, numero, fecha_emision, cae, neto, iva, percepciones, otros_tributos, total, estado, motivo_observacion, concepto, centro_costo, fecha_subida, empresas(nombre), proveedores(cuit, razon_social)")
     .order("fecha_subida", { ascending: false }).limit(5000);
-  for (const [k, col] of [["empresa", "empresa_id"], ["estado", "estado"]] as const) if (u.get(k)) q = q.eq(col, u.get(k)!);
-  if (u.get("desde")) q = q.gte("fecha_emision", u.get("desde")!);
-  if (u.get("hasta")) q = q.lte("fecha_emision", u.get("hasta")!);
+  q = aplicarFiltros(q, Object.fromEntries(u.entries()));
   const { data, error } = await q;
   if (error) return NextResponse.json({ error: "No se pudo exportar." }, { status: 500 });
 

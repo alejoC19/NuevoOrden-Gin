@@ -8,10 +8,12 @@ interface Empresa { id: string; nombre: string; cuit: string | null }
 const vacio = { tipo_cbte: "A", punto_venta: "", numero: "", fecha_emision: "", neto: "", iva: "", percepciones: "0", otros_tributos: "0", total: "", cae: "", nro_orden_compra: "", observaciones: "" };
 const MAX = 5 * 1024 * 1024;
 
-export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
+export default function SubirForm({ empresas, proveedores }: { empresas: Empresa[]; proveedores?: { id: string; razon_social: string; cuit: string }[] | null }) {
   const router = useRouter();
   const [empresaId, setEmpresaId] = useState(empresas[0]?.id ?? "");
   const [pdf, setPdf] = useState<File | null>(null);
+  const [xml, setXml] = useState<File | null>(null);
+  const [proveedorId, setProveedorId] = useState("");
   const [d, setD] = useState(vacio);
   const [cuits, setCuits] = useState<{ emisor: string | null; receptor: string | null }>({ emisor: null, receptor: null });
   const [letra, setLetra] = useState("A");
@@ -51,17 +53,20 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     if (!pdf) return setErrores(["Elegí el PDF de la factura."]);
+    if (proveedores && !proveedorId) return setErrores(["Elegí el proveedor."]);
     setEnviando(true); setErrores([]);
     const fd = new FormData();
     fd.set("pdf", pdf); fd.set("empresa_id", empresaId);
+    if (xml) fd.set("xml", xml);
+    if (proveedores) fd.set("proveedor_id", proveedorId);
     Object.entries(d).forEach(([k, v]) => fd.set(k, v));
     fd.set("letra", letra); fd.set("cuit_emisor", cuits.emisor ?? ""); fd.set("cuit_receptor", cuits.receptor ?? ""); fd.set("origen", origen ?? "manual");
     if (percDetalle) fd.set("percepciones_detalle", JSON.stringify(percDetalle));
-    const res = await fetch("/api/facturas", { method: "POST", body: fd });
+    const res = await fetch("/api/facturas/upload", { method: "POST", body: fd });
     const body = await res.json().catch(() => ({}));
     setEnviando(false);
     if (!res.ok) return setErrores(body.errores ?? ["No se pudo subir la factura. Probá de nuevo."]);
-    router.push("/facturas?ok=1"); router.refresh();
+    router.push(body.estado === "en_revision" ? "/facturas?ok=revision" : "/facturas?ok=1"); router.refresh();
   }
 
   const num = (k: keyof typeof vacio, label: string) => (
@@ -71,12 +76,20 @@ export default function SubirForm({ empresas }: { empresas: Empresa[] }) {
   return (
     <form onSubmit={enviar} className="card max-w-3xl" aria-label="Subir factura">
       <h1 className="mb-2 text-lg font-semibold">Subir factura</h1>
+      {proveedores && (<>
+        <label className="label" htmlFor="proveedor">Proveedor (cargás la factura en su nombre)</label>
+        <select id="proveedor" className="input" value={proveedorId} onChange={(e) => setProveedorId(e.target.value)}>
+          <option value="">Elegí un proveedor…</option>{proveedores.map((x) => <option key={x.id} value={x.id}>{x.razon_social} ({x.cuit})</option>)}
+        </select>
+      </>)}
       <label className="label" htmlFor="empresa">Empresa a la que facturás</label>
       <select id="empresa" className="input" value={empresaId} onChange={(e) => setEmpresaId(e.target.value)}>
         {empresas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
       </select>
       <label className="label" htmlFor="pdf">Factura en PDF (máx. 5 MB)</label>
       <input id="pdf" type="file" accept="application/pdf" className="input" onChange={(e) => elegirArchivo(e.target.files?.[0] ?? null)} />
+      <label className="label" htmlFor="xml">XML de ARCA (opcional)</label>
+      <input id="xml" type="file" accept=".xml,application/xml,text/xml" className="input" onChange={(e) => setXml(e.target.files?.[0] ?? null)} />
       {leyendo && <p className="mt-2 text-sm text-gray-500">Leyendo el PDF…</p>}
       {origen === "qr" && <p className="mt-2 text-sm font-medium text-green-700">✔ Leímos el QR de ARCA. Revisá los datos.</p>}
       {origen === "texto" && <p className="mt-2 text-sm text-amber-700">No encontramos el QR; completamos con el texto del PDF. Revisá bien los datos.</p>}

@@ -1,12 +1,9 @@
 "use client";
+import { COLOR_ESTADO as COLOR, etiquetaEstado } from "@/lib/estados";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TRANSICIONES, REQUIERE_MOTIVO } from "@/lib/flujo";
 
-const COLOR: Record<string, string> = {
-  subida: "bg-gray-500", validada: "bg-blue-600", observada: "bg-amber-600", rechazada: "bg-red-600",
-  aprobada: "bg-emerald-600", programada: "bg-teal-600", pagada: "bg-emerald-800",
-};
 
 export default function Acciones({ id, estado, motivo, concepto, centroCosto }: { id: string; estado: string; motivo: string | null; concepto: string | null; centroCosto: string | null }) {
   const router = useRouter();
@@ -29,7 +26,7 @@ export default function Acciones({ id, estado, motivo, concepto, centroCosto }: 
 
   return (
     <div className="space-y-2">
-      <span className={`rounded-full px-2 py-0.5 text-xs text-white ${COLOR[estado]}`}>{estado}</span>
+      <span className={`rounded-full px-2 py-0.5 text-xs text-white ${COLOR[estado]}`}>{etiquetaEstado(estado)}</span>
       {motivo && <div className="text-xs text-amber-700">Motivo: {motivo}</div>}
       <div className="flex gap-1">
         <input className="input w-20 !py-1 text-xs" placeholder="Concepto" aria-label="Concepto" value={c} onChange={(e) => setC(e.target.value)} />

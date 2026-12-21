@@ -24,7 +24,8 @@ COLUMNAS = [("proveedor", "Proveedor", 190), ("empresa", "Empresa", 130), ("cbte
             ("total", "Total", 100), ("estado", "Estado", 85), ("semana", "Semana pago/carga", 110), ("concepto", "Concepto", 120),
             ("cc", "Centro de costo", 120), ("local", "En disco", 60)]
 COLORES = {"subida": "#6b7280", "validada": "#2563eb", "observada": "#d97706", "rechazada": "#dc2626",
-           "aprobada": "#059669", "programada": "#0d9488", "pagada": "#065f46"}
+           "aprobada": "#059669", "programada": "#0d9488", "pagada": "#065f46",
+           "en_revision": "#ea580c", "duplicada": "#64748b", "huerfana": "#9333ea"}
 TODOS = "Todos"
 
 

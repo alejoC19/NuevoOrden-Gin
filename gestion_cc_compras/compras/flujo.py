@@ -4,6 +4,8 @@ TRANSICIONES = {
     "subida": {"aprobada", "observada", "rechazada"},
     "validada": {"aprobada", "observada", "rechazada"},
     "observada": {"aprobada", "rechazada"},
+    "en_revision": {"aprobada", "observada", "rechazada"},
+    "duplicada": {"rechazada"},
 }
 REQUIERE_MOTIVO = {"observada", "rechazada"}
 
