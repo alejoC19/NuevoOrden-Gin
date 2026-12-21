@@ -112,7 +112,8 @@ export function parseAfipXml(xml: string, tolerancia = 1): ResultadoXml {
   d.cae = buscar(arbol, ALIAS.cae)?.replace(/\D/g, "") || null;
   d.caeVto = aFecha(buscar(arbol, ALIAS.caeVto));
   const mon = buscar(arbol, ALIAS.moneda);
-  d.moneda = !mon || mon.toUpperCase() === "PES" || mon.toUpperCase() === "ARS" ? "ARS" : mon.toUpperCase();
+  const m = (mon ?? "").toUpperCase();
+  d.moneda = !m || m === "PES" || m === "ARS" ? "ARS" : m === "DOL" ? "USD" : m; // ARCA: PES = pesos, DOL = dólares
 
   const faltantes = REQUERIDOS.filter(([k]) => d[k] === undefined || d[k] === null).map(([, n]) => n);
   // Confianza: 100 si está completo y los importes cierran; baja por cada dato que falta o importes que no suman

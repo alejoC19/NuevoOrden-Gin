@@ -13,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { data: c } = await supabase.from("correos_entrantes").select("id, adjuntos").eq("id", id).maybeSingle();   // la RLS decide si lo ve
   if (!c) return NextResponse.json({ error: "No existe o no tenés acceso." }, { status: 403 });
   if (b.accion === "ver") {
-    const ok = (c.adjuntos as { path: string }[]).some((a) => a.path === b.path);
+    const ok = !!b.path && b.path.startsWith(`mail/${id}/`) && (c.adjuntos as { path: string }[]).some((a) => a.path === b.path);
     if (!ok || !b.path) return NextResponse.json({ error: "Adjunto inválido." }, { status: 400 });
     const { data } = await crearClienteAdmin().storage.from("facturas").createSignedUrl(b.path, 300);
     return data ? NextResponse.json({ url: data.signedUrl }) : NextResponse.json({ error: "No se pudo abrir el adjunto." }, { status: 500 });

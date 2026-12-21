@@ -6,7 +6,7 @@ import { extraerDatosDeTexto } from "@/lib/texto";
 
 interface Empresa { id: string; nombre: string; cuit: string | null }
 const vacio = { tipo_cbte: "A", punto_venta: "", numero: "", fecha_emision: "", neto: "", iva: "", percepciones: "0", otros_tributos: "0", total: "", cae: "", nro_orden_compra: "", observaciones: "" };
-const MAX = 5 * 1024 * 1024;
+const MAX = 4 * 1024 * 1024; // Vercel corta el cuerpo en 4,5 MB
 
 export default function SubirForm({ empresas, proveedores }: { empresas: Empresa[]; proveedores?: { id: string; razon_social: string; cuit: string }[] | null }) {
   const router = useRouter();
@@ -29,7 +29,7 @@ export default function SubirForm({ empresas, proveedores }: { empresas: Empresa
     setErrores([]); setLetra("A"); setPercDetalle(null); setPdf(null); setOrigen(null); setD(vacio); setCuits({ emisor: null, receptor: null });
     if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return setErrores(["Solo se aceptan archivos PDF."]);
-    if (file.size > MAX) return setErrores(["El PDF supera el máximo de 5 MB."]);
+    if (file.size > MAX) return setErrores(["El PDF supera el máximo de 4 MB."]);
     setPdf(file); setLeyendo(true);
     try {
       const { qr, texto } = await leerPdf(file);
@@ -106,7 +106,7 @@ export default function SubirForm({ empresas, proveedores }: { empresas: Empresa
       <select id="empresa" className="input" value={empresaId} onChange={(e) => setEmpresaId(e.target.value)}>
         {empresas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
       </select>
-      <label className="label" htmlFor="pdf">Factura en PDF (máx. 5 MB)</label>
+      <label className="label" htmlFor="pdf">Factura en PDF (máx. 4 MB)</label>
       <input id="pdf" type="file" accept="application/pdf" className="input" onChange={(e) => elegirArchivo(e.target.files?.[0] ?? null)} />
       <label className="label" htmlFor="xml">XML de ARCA (opcional)</label>
       <input id="xml" type="file" accept=".xml,application/xml,text/xml" className="input" onChange={(e) => { const f = e.target.files?.[0] ?? null; setXml(f); if (pdf) void aplicarXml(f, empresaId); }} />

@@ -6,7 +6,7 @@ import { validarFactura, validarCae } from "@/lib/validaciones";
 import type { TipoCbte } from "@/lib/qr";
 import { parseAfipXml } from "@/lib/parse-afip-xml";
 
-const MAX = 5 * 1024 * 1024;
+const MAX = 4 * 1024 * 1024; // Vercel corta el cuerpo en 4,5 MB
 const TIPOS = ["A", "B", "C", "M", "NC", "ND"];
 const LETRAS = ["A", "B", "C", "M"];
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/\./g, "").replace(",", ".") || NaN);
@@ -31,14 +31,14 @@ export async function subirFactura(req: Request) {
   const fd = await req.formData();
   const pdf = fd.get("pdf");
   if (!(pdf instanceof File)) return bad(["Falta el PDF."]);
-  if (pdf.size > MAX) return bad(["El PDF supera el máximo de 5 MB."]);
+  if (pdf.size > MAX) return bad(["El PDF supera el máximo de 4 MB."]);
   const bytes = Buffer.from(await pdf.arrayBuffer());
   if (bytes.subarray(0, 5).toString() !== "%PDF-") return bad(["El archivo no es un PDF válido."]);
 
   const xmlFile = fd.get("xml");
   let xmlBytes: Buffer | null = null;
   if (xmlFile instanceof File && xmlFile.size > 0) {
-    if (xmlFile.size > MAX) return bad(["El XML supera el máximo de 5 MB."]);
+    if (xmlFile.size > MAX) return bad(["El XML supera el máximo de 4 MB."]);
     xmlBytes = Buffer.from(await xmlFile.arrayBuffer());
     if (!pareceXml(xmlBytes)) return bad(["El archivo XML no es válido."]);
   }

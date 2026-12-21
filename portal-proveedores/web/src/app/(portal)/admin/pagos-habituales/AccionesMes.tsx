@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { parseMonto } from "@/lib/pagos-habituales";
 
 export interface Fila { id: string; estado: string; monto: number; monto_pagado: number | null; moneda: string; vence: string; fecha_pago: string | null; factura_id: string | null; empresa: string; concepto: string; proveedor: string | null; sede: string | null; requiere_factura: boolean; revisar: boolean }
 const fmt = (n: number, m: string) => new Intl.NumberFormat("es-AR", { style: "currency", currency: m }).format(n);
@@ -19,7 +20,7 @@ export default function AccionesMes({ filas, periodo, empresaId, hoy, puedeOpera
     router.refresh(); return d;
   }
   const generar = async () => { const d = await llamar("/api/pagos-habituales/generar", "POST", { periodo, empresa_id: empresaId }); if (d) setMsg(`Se generaron ${d.generados} pagos nuevos.`); };
-  const num = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
+  const num = parseMonto;
 
   return (
     <div className="card">

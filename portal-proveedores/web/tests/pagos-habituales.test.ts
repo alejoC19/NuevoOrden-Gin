@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { etiquetaPeriodo, periodoAFecha, resumenMes } from "../src/lib/pagos-habituales";
+import { etiquetaPeriodo, parseMonto, periodoAFecha, resumenMes } from "../src/lib/pagos-habituales";
 
 describe("pagos habituales", () => {
   it("valida el período", () => { expect(periodoAFecha("2027-01")).toBe("2027-01-01"); expect(periodoAFecha("2027-13")).toBeNull(); expect(periodoAFecha(undefined)).toBeNull(); });
@@ -14,5 +14,8 @@ describe("pagos habituales", () => {
     ], "2027-01-10");
     expect(r).toMatchObject({ pendientes: 2, pagados: 1, omitidos: 1, vencidos: 1, sinFactura: 1 });
     expect(r.totalPendiente.ARS).toBe(150); expect(r.totalPagado.ARS).toBe(80);
+  });
+  it("interpreta montos escritos a mano", () => {
+    expect(parseMonto("1500.50")).toBe(1500.5); expect(parseMonto("1.234,56")).toBe(1234.56); expect(parseMonto("1.234")).toBe(1234); expect(parseMonto("1234,5")).toBe(1234.5); expect(parseMonto("abc")).toBeNaN();
   });
 });

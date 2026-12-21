@@ -5,7 +5,7 @@ import { pareceXml } from "./ingesta";
 
 // Correo entrante (Postmark/Mailgun/Resend en JSON). Mismo pipeline que el portal: lectura → ingestar_factura (origen 'mail').
 // Lo que no se puede ingresar solo queda en correos_entrantes para que una persona lo resuelva: nada se pierde.
-const MAX = 5 * 1024 * 1024;
+const MAX = 3 * 1024 * 1024; // el webhook llega en base64 (+33 %) y Vercel corta el cuerpo en 4,5 MB
 export interface Adjunto { nombre: string; tipo: string; bytes: Buffer }
 export interface Correo { remitente: string; destinatarios: string[]; asunto: string; adjuntos: Adjunto[] }
 type Obj = Record<string, unknown>;
@@ -55,7 +55,7 @@ export async function procesarCorreo(sb: SupabaseClient, c: Correo): Promise<Res
   }
 
   const adj = c.adjuntos.filter((a) => a.bytes.length > 0 && a.bytes.length <= MAX);
-  if (c.adjuntos.length > adj.length) motivos.push("Hay adjuntos vacíos o de más de 5 MB que se ignoraron.");
+  if (c.adjuntos.length > adj.length) motivos.push("Hay adjuntos vacíos o de más de 3 MB que se ignoraron (pedí al remitente que los suba por el portal).");
   const pdfs = adj.filter((a) => esPdf(a.bytes));
   const xmls = adj.filter((a) => !esPdf(a.bytes) && pareceXml(a.bytes));
   for (const [i, a] of [...pdfs, ...xmls].entries()) {

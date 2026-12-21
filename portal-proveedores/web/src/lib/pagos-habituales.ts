@@ -22,3 +22,12 @@ export function resumenMes(items: Programado[], hoy: string) {
   }
   return r;
 }
+
+/** Monto escrito a mano: acepta "1.234,56", "1234,56" y "1500.50"; "1.234" (grupos de 3) es 1234. Devuelve NaN si no se entiende. */
+export function parseMonto(texto: string): number {
+  const t = texto.trim().replace(/\s/g, "");
+  if (!/^\d[\d.,]*$/.test(t)) return NaN;
+  if (t.includes(",")) return Number(t.replace(/\./g, "").replace(",", "."));
+  if (/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ""));
+  return Number(t);
+}

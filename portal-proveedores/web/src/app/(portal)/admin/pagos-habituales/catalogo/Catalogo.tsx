@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MESES, PERIODICIDADES } from "@/lib/pagos-habituales";
+import { MESES, PERIODICIDADES, parseMonto } from "@/lib/pagos-habituales";
 
 export interface Habitual { id: string; empresa_id: string; concepto: string; detalle: string | null; proveedor_nombre: string | null; centro_costo: string | null; monto_estimado: number; moneda: string; dia_vencimiento: number; periodicidad: string; mes_base: number | null; requiere_factura: boolean; activo: boolean; revisar: boolean; nota_revision: string | null; empresa_confirmada: boolean }
 
@@ -28,7 +28,7 @@ export default function Catalogo({ items, empresas, puedeEditar }: { items: Habi
               <td>{x.proveedor_nombre ?? "—"}<div className="text-xs text-gray-500">{x.centro_costo}</div></td>
               <td><select className={`input w-44 ${x.empresa_confirmada ? "" : "border-orange-400"}`} aria-label="Empresa" disabled={!puedeEditar} value={x.empresa_id} onChange={(e) => guardar(x.id, { empresa_id: e.target.value })}>{empresas.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></td>
               <td><input className="input w-32" inputMode="decimal" aria-label="Monto estimado" disabled={!puedeEditar} defaultValue={String(x.monto_estimado).replace(".", ",")}
-                    onBlur={(e) => { const n = Number(e.target.value.replace(/\./g, "").replace(",", ".")); if (Number.isFinite(n) && n !== x.monto_estimado) guardar(x.id, { monto_estimado: n }); }} /></td>
+                    onBlur={(e) => { const n = parseMonto(e.target.value); if (Number.isFinite(n) && n !== x.monto_estimado) guardar(x.id, { monto_estimado: n }); }} /></td>
               <td><input className="input w-16" type="number" min={1} max={31} aria-label="Día de vencimiento" disabled={!puedeEditar} defaultValue={x.dia_vencimiento} onBlur={(e) => { const n = Number(e.target.value); if (n !== x.dia_vencimiento) guardar(x.id, { dia_vencimiento: n }); }} /></td>
               <td><select className="input w-32" aria-label="Periodicidad" disabled={!puedeEditar} value={x.periodicidad} onChange={(e) => guardar(x.id, { periodicidad: e.target.value, mes_base: e.target.value === "mensual" ? null : x.mes_base ?? 1 })}>{PERIODICIDADES.map((p) => <option key={p}>{p}</option>)}</select></td>
               <td>{x.periodicidad !== "mensual" && <select className="input w-32" aria-label="Mes de referencia" disabled={!puedeEditar} value={x.mes_base ?? 1} onChange={(e) => guardar(x.id, { periodicidad: x.periodicidad, mes_base: Number(e.target.value) })}>{MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>}</td>
