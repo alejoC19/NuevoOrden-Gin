@@ -56,6 +56,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!Object.keys(cambios).length) return NextResponse.json({ error: "Nada para cambiar." }, { status: 400 });
 
   const { error } = await supabase.from("facturas").update(cambios).eq("id", id);
+  if (error?.code === "42501") return NextResponse.json({ error: error.message }, { status: 403 });
   if (error) return NextResponse.json({ error: error.code === "23505" ? "Ya existe otra factura con ese número para este proveedor." : "No se pudo guardar: " + error.message }, { status: error.code === "23505" ? 409 : 500 });
   return NextResponse.json({ ok: true });
 }

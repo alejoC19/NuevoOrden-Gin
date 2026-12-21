@@ -9,6 +9,6 @@ export default async function Page() {
   const { data: { user } } = await supabase.auth.getUser();
   const ctx = await obtenerContexto(supabase, user);
   if (!contextoPuede(ctx, "ver")) redirect("/facturas");
-  const { data } = await supabase.from("empresas").select("id, nombre, cuit, codigo_bejerman, activa").order("nombre");
+  const { data } = await supabase.from("empresas").select("id, nombre, cuit, codigo_bejerman, activa, monto_aprobacion_admin").order("nombre");
   return <EditorEmpresas empresas={data ?? []} puedeEditar={contextoPuede(ctx, "administrar")} />;
 }

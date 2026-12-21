@@ -20,7 +20,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <Link href="/subir" className="hover:underline">Subir factura</Link>
           <Link href="/facturas" className="hover:underline">Mis facturas</Link>
           <Link href="/datos" className="hover:underline">Mis datos</Link>
-          {backoffice && <><Link href="/admin/facturas" className="hover:underline">Bandeja de Compras</Link><Link href="/admin/bejerman" className="hover:underline">Exportar a Bejerman</Link><Link href="/admin/proveedores" className="hover:underline">Proveedores</Link></>}
+          {backoffice && <><Link href="/admin/facturas" className="hover:underline">Bandeja de Compras</Link><Link href="/admin/ordenes-pago" className="hover:underline">Órdenes de pago</Link><Link href="/admin/dashboard" className="hover:underline">Dashboard</Link><Link href="/admin/bejerman" className="hover:underline">Exportar a Bejerman</Link><Link href="/admin/proveedores" className="hover:underline">Proveedores</Link></>}
           {administra && <><Link href="/admin/empresas" className="hover:underline">Empresas</Link><Link href="/admin/usuarios" className="hover:underline">Usuarios</Link></>}
           <span className="ml-auto text-gray-500">{prov?.razon_social ?? user.email}</span>
           <SalirBoton />
