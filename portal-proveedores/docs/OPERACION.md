@@ -38,6 +38,16 @@ Ambas se autentican con `CRON_SECRET`. Si la variable falta, responden 401 y no 
 | CRON_SECRET | Autenticar los crons |
 | INBOUND_EMAIL_SECRET | Autenticar el webhook de correo entrante |
 
+## Correo entrante (paso a paso)
+1. Elegir un proveedor de correo entrante (recomendado: Postmark, "Inbound").
+2. Por cada empresa, crear una casilla (ej. `facturas@…`) y cargarla en `/admin/empresas` (campo email de ingreso).
+3. En Gmail / Google Workspace: Configuración → Reenvío → agregar la dirección que da el proveedor de correo entrante (o una regla que reenvíe los mails con adjuntos).
+4. En Vercel, cargar `INBOUND_EMAIL_SECRET` (valor largo y aleatorio) como variable sensible y redeployar.
+5. En el proveedor, configurar el webhook a `https://<dominio>/api/inbound-email?secret=<el mismo valor>`. Adjuntos de hasta 3 MB; lo más grande queda pendiente en `/admin/correos`.
+6. Los mails que no se pueden ingresar quedan en `/admin/correos` con el motivo. Si el remitente está en `remitentes_proveedor`, el motivo agrega "Remitente conocido: …".
+
+`remitentes_proveedor` (mail → proveedor, `confirmado` sí/no) es solo una pista para quien revisa: la factura se identifica por el CUIT. Los datos viven en la base, no en el repo; se administran como admin.
+
 ## Puesta en marcha (checklist)
 1. Cargar las 4 variables de arriba en Vercel.
 2. Confirmar CUIT de las 4 empresas y la casilla de mail de cada una (`/admin/empresas`).

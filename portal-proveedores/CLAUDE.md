@@ -18,6 +18,7 @@ Módulos: **Facturas** (portal y mail → revisión → aprobación → OP → p
 - `web/src/lib`: lógica pura y testeada (`ingesta`, `lectura`, `parse-afip-xml`, `op`, `dashboard`, `pagos-habituales`, `matching`, `inbound-email`, `exportadores`, `reporte-mensual`, `bejerman*`).
 - `web/src/app/(portal)/admin/*`: back office (bandeja, revisión, órdenes de pago, dashboard, pagos habituales, correos, reportes, empresas, usuarios).
 - `web/src/app/api/*`: rutas. `api/cron/*` se autentica con `CRON_SECRET`; `api/inbound-email` con `INBOUND_EMAIL_SECRET`.
+- `remitentes_proveedor`: mails conocidos por proveedor (pista en `/admin/correos`, datos solo en la base).
 - `supabase/migrations`: SQL versionado (los nombres aplicados en Supabase difieren de los del repo: hay deriva conocida). `supabase/tests`: pgTAP.
 
 ## Variables de entorno (Vercel, solo servidor)
