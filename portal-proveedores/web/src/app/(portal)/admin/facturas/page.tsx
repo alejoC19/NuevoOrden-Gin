@@ -61,7 +61,7 @@ export default async function Bandeja({ searchParams }: { searchParams: Promise<
                   <td>{fmt(Number(x.iva))}</td>
                   <td>{fmt(Number(x.total))}</td>
                   <td><a href={`/api/facturas/${x.id}/pdf`} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">Ver PDF</a></td>
-                  <td><Acciones id={x.id} estado={x.estado} motivo={x.motivo_observacion} concepto={x.concepto} centroCosto={x.centro_costo} /></td>
+                  <td>{x.estado === "en_revision" && <Link href={`/admin/revision/${x.id}`} className="mb-1 inline-block text-sm font-medium text-orange-700 underline">Revisar datos{x.confianza_ocr !== null ? ` (confianza ${Number(x.confianza_ocr)}%)` : ""}</Link>}<Acciones id={x.id} estado={x.estado} motivo={x.motivo_observacion} concepto={x.concepto} centroCosto={x.centro_costo} /></td>
                 </tr>
               );
             })}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Muestra ARMADA A MANO con los nombres de campo del WSFE (no es un XML real de un proveedor). -->
+<ns2:FECAESolicitarResponse xmlns:ns2="http://ar.gov.afip.dif.FEV1/">
+  <ns2:FeCabResp><ns2:Cuit>30111111118</ns2:Cuit><ns2:PtoVta>3</ns2:PtoVta><ns2:CbteTipo>1</ns2:CbteTipo></ns2:FeCabResp>
+  <ns2:FeDetResp>
+    <ns2:FECAEDetResponse>
+      <ns2:Concepto>2</ns2:Concepto><ns2:DocTipo>80</ns2:DocTipo><ns2:DocNro>30708039442</ns2:DocNro>
+      <ns2:CbteDesde>1234</ns2:CbteDesde><ns2:CbteHasta>1234</ns2:CbteHasta><ns2:CbteFch>20261215</ns2:CbteFch>
+      <ns2:ImpTotal>1210.00</ns2:ImpTotal><ns2:ImpTotConc>0.00</ns2:ImpTotConc><ns2:ImpNeto>1000.00</ns2:ImpNeto>
+      <ns2:ImpIVA>210.00</ns2:ImpIVA><ns2:ImpTrib>0.00</ns2:ImpTrib><ns2:MonId>PES</ns2:MonId>
+      <ns2:CAE>71234567890123</ns2:CAE><ns2:CAEFchVto>20261225</ns2:CAEFchVto>
+    </ns2:FECAEDetResponse>
+  </ns2:FeDetResp>
+</ns2:FECAESolicitarResponse>

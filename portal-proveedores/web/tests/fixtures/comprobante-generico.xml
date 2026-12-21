@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<Comprobante>
+  <TipoComprobante>6</TipoComprobante><PuntoVenta>12</PuntoVenta><Numero>45</Numero><Fecha>2026-12-10</Fecha>
+  <Emisor><CUIT>30-22222222-9</CUIT><RazonSocial>Seguridad Norte</RazonSocial></Emisor>
+  <Receptor><CUIT>30687104133</CUIT></Receptor>
+  <Importes><Neto>1.000,00</Neto><IVA>210,00</IVA><Total>1.310,00</Total></Importes>
+</Comprobante>

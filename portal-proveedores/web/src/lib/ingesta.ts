@@ -4,6 +4,7 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { contextoPuede, obtenerContexto } from "@/lib/auth";
 import { validarFactura, validarCae } from "@/lib/validaciones";
 import type { TipoCbte } from "@/lib/qr";
+import { parseAfipXml } from "@/lib/parse-afip-xml";
 
 const MAX = 5 * 1024 * 1024;
 const TIPOS = ["A", "B", "C", "M", "NC", "ND"];
@@ -66,6 +67,22 @@ export async function subirFactura(req: Request) {
     percepciones: numDirecto(fd.get("percepciones")), otrosTributos: numDirecto(fd.get("otros_tributos")), total: numDirecto(fd.get("total")),
     cuitEmisor: String(fd.get("cuit_emisor") || "") || null, cuitReceptor: String(fd.get("cuit_receptor") || "") || null,
   };
+  // XML de ARCA: si es legible se cruza con lo cargado (que no lo hayan "corregido" a mano) y da confianza 100
+  let confianza: number | null = null;
+  if (xmlBytes) {
+    const rx = parseAfipXml(xmlBytes.toString("utf8"), Number(conf?.valor ?? 1));
+    if (rx.ok) {
+      const x = rx.datos;
+      const dif: string[] = [];
+      if (x.puntoVenta !== datos.puntoVenta || x.numero !== datos.numero) dif.push("el número de comprobante");
+      if (Math.abs((x.total ?? 0) - datos.total) > Number(conf?.valor ?? 1)) dif.push("el total");
+      if (x.cuitEmisor !== prov.cuit) dif.push("el CUIT del emisor");
+      if (dif.length) return bad([`El XML no coincide con los datos cargados: difiere ${dif.join(", ")}.`]);
+      datos.cuitEmisor ??= x.cuitEmisor ?? null; datos.cuitReceptor ??= x.cuitReceptor ?? null;
+      confianza = rx.confianza;
+    }
+  }
+  if (confianza === null) { const o = String(fd.get("origen")); confianza = o === "qr" ? 100 : o === "texto" ? 85 : null; } // texto del PDF: siempre se revisa
   const errores = validarFactura(datos, {
     cuitProveedor: prov.cuit, cuitEmpresa: emp.cuit,
     hoy: new Date().toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" }),
@@ -105,7 +122,7 @@ export async function subirFactura(req: Request) {
       neto: datos.neto, iva: datos.iva, percepciones: datos.percepciones, otros_tributos: datos.otrosTributos, total: datos.total,
       nro_orden_compra: String(fd.get("nro_orden_compra") || ""), observaciones_proveedor: obs,
       pdf_path: `${base}.pdf`, xml_path: xmlBytes ? `${base}.xml` : "", hash_pdf: hash, hash_xml: xmlBytes ? sha256(xmlBytes) : "",
-      cuit_emisor: datos.cuitEmisor ?? "", percepciones_proveedor: percProveedor,
+      cuit_emisor: datos.cuitEmisor ?? "", percepciones_proveedor: percProveedor, confianza_ocr: confianza ?? "",
     },
   });
   if (error) {

@@ -18,7 +18,8 @@ export default function SubirForm({ empresas, proveedores }: { empresas: Empresa
   const [cuits, setCuits] = useState<{ emisor: string | null; receptor: string | null }>({ emisor: null, receptor: null });
   const [letra, setLetra] = useState("A");
   const [percDetalle, setPercDetalle] = useState<{ tipo: string; importe: number }[] | null>(null); // leído del texto del PDF (ej. AySA)
-  const [origen, setOrigen] = useState<"qr" | "texto" | "manual" | null>(null);
+  const [origen, setOrigen] = useState<"qr" | "texto" | "manual" | "xml" | null>(null);
+  const [avisoXml, setAvisoXml] = useState<string | null>(null);
   const [leyendo, setLeyendo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errores, setErrores] = useState<string[]>([]);
@@ -48,6 +49,25 @@ export default function SubirForm({ empresas, proveedores }: { empresas: Empresa
         } else setOrigen("manual");
       }
     } catch { setOrigen("manual"); } finally { setLeyendo(false); }
+    if (xml) await aplicarXml(xml, empresaId);
+  }
+
+  // El XML de ARCA es la fuente más fiable: si se puede leer, pisa lo que salió del PDF
+  async function aplicarXml(file: File | null, empresa: string) {
+    setAvisoXml(null);
+    if (!file) return;
+    const fd = new FormData(); fd.set("xml", file); fd.set("empresa_id", empresa);
+    try {
+      const res = await fetch("/api/facturas/leer", { method: "POST", body: fd });
+      const r = await res.json();
+      if (!res.ok) return setAvisoXml(r.error ?? "No pudimos leer el XML.");
+      if (r.fuente !== "xml") return setAvisoXml(r.aviso ?? "El XML está incompleto: se usan los datos del PDF.");
+      const x = r.datos;
+      setD((p) => ({ ...p, tipo_cbte: x.tipoCbte, punto_venta: String(x.puntoVenta), numero: String(x.numero), fecha_emision: x.fechaEmision,
+        neto: x.neto != null ? String(x.neto) : p.neto, iva: x.iva != null ? String(x.iva) : p.iva,
+        otros_tributos: String((x.otrosTributos ?? 0) + (x.noGravado ?? 0)), total: String(x.total), cae: x.cae ?? p.cae }));
+      setCuits({ emisor: x.cuitEmisor ?? null, receptor: x.cuitReceptor ?? null }); setLetra(x.letra); setOrigen("xml");
+    } catch { setAvisoXml("No pudimos leer el XML."); }
   }
 
   async function enviar(e: React.FormEvent) {
@@ -89,8 +109,10 @@ export default function SubirForm({ empresas, proveedores }: { empresas: Empresa
       <label className="label" htmlFor="pdf">Factura en PDF (máx. 5 MB)</label>
       <input id="pdf" type="file" accept="application/pdf" className="input" onChange={(e) => elegirArchivo(e.target.files?.[0] ?? null)} />
       <label className="label" htmlFor="xml">XML de ARCA (opcional)</label>
-      <input id="xml" type="file" accept=".xml,application/xml,text/xml" className="input" onChange={(e) => setXml(e.target.files?.[0] ?? null)} />
+      <input id="xml" type="file" accept=".xml,application/xml,text/xml" className="input" onChange={(e) => { const f = e.target.files?.[0] ?? null; setXml(f); if (pdf) void aplicarXml(f, empresaId); }} />
+      {avisoXml && <p role="status" className="mt-2 text-sm text-amber-700">{avisoXml}</p>}
       {leyendo && <p className="mt-2 text-sm text-gray-500">Leyendo el PDF…</p>}
+      {origen === "xml" && <p className="mt-2 text-sm font-medium text-green-700">✔ Leímos el XML de ARCA. Revisá los datos.</p>}
       {origen === "qr" && <p className="mt-2 text-sm font-medium text-green-700">✔ Leímos el QR de ARCA. Revisá los datos.</p>}
       {origen === "texto" && <p className="mt-2 text-sm text-amber-700">No encontramos el QR; completamos con el texto del PDF. Revisá bien los datos.</p>}
       {origen === "manual" && <p className="mt-2 text-sm text-amber-700">No pudimos leer el PDF. Completá los datos a mano.</p>}
