@@ -94,6 +94,14 @@ export async function procesarCorreo(sb: SupabaseClient, c: Correo): Promise<Res
     facturas.push(res.id);
   }
 
+  // Pista para quien resuelve el correo: ¿el remitente es de un proveedor conocido? (no cambia nada del ingreso)
+  if (motivos.length) {
+    const mail = (c.remitente.match(/[^\s<>"]+@[^\s<>"]+/)?.[0] ?? "").toLowerCase();
+    if (mail) {
+      const { data: rem } = await sb.from("remitentes_proveedor").select("proveedor_nombre, confirmado").eq("email", mail).maybeSingle();
+      if (rem) motivos.push(`Remitente conocido: ${rem.proveedor_nombre}${rem.confirmado ? "" : " (sin confirmar)"}.`);
+    }
+  }
   const estado = facturas.length && !motivos.length ? "ingresado" : "pendiente";
   await sb.from("correos_entrantes").insert({ id: correoId, empresa_id: empresa?.id ?? null, remitente: c.remitente.slice(0, 300), destinatario: c.destinatarios.join(", ").slice(0, 300), asunto: c.asunto.slice(0, 300),
     estado, motivo: motivos.join(" ") || null, factura_id: facturas[0] ?? null, adjuntos: guardados });
