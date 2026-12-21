@@ -35,7 +35,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="card">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-lg font-semibold">Pagos habituales · {etiquetaPeriodo(periodo)}</h1>
-          <Link href="/admin/pagos-habituales/catalogo" className="ml-auto text-sm text-blue-700 underline">Catálogo ({sinConfirmar ?? 0} con empresa sin confirmar)</Link>
+          <Link href={`/admin/pagos-habituales/matching?periodo=${periodo}`} className="ml-auto text-sm text-blue-700 underline">Sugerir facturas ({r.sinFactura} sin factura)</Link>
+          <Link href="/admin/pagos-habituales/catalogo" className=" text-sm text-blue-700 underline">Catálogo ({sinConfirmar ?? 0} con empresa sin confirmar)</Link>
         </div>
         <form className="mt-3 flex flex-wrap gap-3" aria-label="Filtros">
           <input type="month" name="periodo" defaultValue={periodo} className="input w-44" aria-label="Mes" />
